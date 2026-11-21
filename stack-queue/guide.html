@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BSSQ · Guía stack_queue</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14110c;--card:#211a12;--txt:#f3ead9;--mut:#a79a82;--a:#7cc47f;--b:#f5b14c;--c:#f59e0b;--e:#ef6f6c;--d:#3ec1a8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.65 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+code,pre,textarea{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{max-width:780px;margin:auto;padding:24px 16px 64px}
+h1{font-size:2rem;margin:.6em 0 .4em;letter-spacing:-.02em}h2{font-size:1.35rem;margin:2.6em 0 .6em;padding-bottom:0;border-bottom:none;letter-spacing:.01em;color:var(--c)}h3{font-size:1.1rem;margin:1.4em 0 .4em;color:var(--a)}
+p.mut{color:var(--mut)}.card{background:var(--card);border-radius:14px;padding:18px;margin:14px 0}
+.lab{background:var(--card);border:1px solid #4a4033;border-radius:14px;padding:18px;margin:16px 0}
+.slots{display:flex;gap:8px;justify-content:center;margin:10px 0;min-height:64px;align-items:flex-end;flex-wrap:wrap}
+.slot{width:56px;min-height:52px;border:2px dashed #4a4033;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem}
+.slot.full{background:var(--d);color:#0b0f16;border-style:solid}
+.slot.top{background:var(--a);color:#0b0f16;border-style:solid}
+.slot.front{background:var(--b);color:#0b0f16;border-style:solid}
+.slot.tiny{width:40px;min-height:40px;font-size:.95rem}
+code{background:#191410;padding:2px 7px;border-radius:6px;color:var(--a)}
+pre{background:#191410;padding:12px;border-radius:10px;overflow:auto;font-size:.85rem}
+ol.steps{margin:8px 0;padding-left:22px}ol.steps li{margin:5px 0}
+dl{margin:8px 0}dt{font-weight:700;color:var(--b)}dd{margin:0 0 8px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.9rem}
+th,td{border:1px solid #4a4033;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#191410;color:var(--c)}
+.pass{color:var(--a);font-weight:700}.fail{color:var(--e);font-weight:700}
+textarea.code{width:100%;min-height:120px;background:#191410;border:1px solid #4a4033;border-radius:10px;color:var(--txt);padding:12px;font:13px/1.5 'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+textarea.out{min-height:150px}
+.demorow{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;align-items:center}
+.log{background:#191410;border-radius:8px;padding:10px;min-height:2.6em;font-size:.9rem;color:var(--mut);margin-top:8px}
+.stepn{text-align:center;color:var(--mut);font-size:.9rem}
+.note{min-height:3em;text-align:center;color:var(--mut)}
+.btns{display:flex;gap:10px;justify-content:center;margin-top:8px;flex-wrap:wrap;align-items:center}
+.btns button.icon{padding:7px 11px;font-size:.85rem;min-width:42px;font-variant-emoji:text}
+.prog{display:flex;gap:4px;margin:10px 0 2px}
+.prog i{flex:1;height:4px;border-radius:2px;background:#4a4033;font-style:normal}
+button{background:var(--c);border:0;border-radius:10px;padding:10px 22px;font-size:1rem;font-weight:700;color:#0b0f16;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+.tag{display:inline-block;font-size:.75rem;background:#191410;border-radius:6px;padding:2px 8px;color:var(--mut)}
+nav.idx{background:#191410;border-radius:10px;padding:10px 14px;margin:14px 0;font-size:.9rem;line-height:2}
+nav.idx a{display:block;color:var(--c);text-decoration:none;margin:3px 0}
+details.test{background:#191410;border-radius:10px;padding:10px 14px;margin:8px 0}
+details.test summary{cursor:pointer;font-weight:600;color:var(--b)}
+.fig{display:flex;gap:6px;align-items:center;justify-content:center;margin:8px 0;color:var(--mut);font-size:.9rem;flex-wrap:wrap}
+.cap{text-align:center;color:var(--mut);font-size:.85rem;margin:4px 0 0}
+@media(max-width:520px){.slot{width:44px;font-size:1rem}}
+kbd{background:#191410;border:1px solid #4a4033;border-radius:6px;padding:1px 7px;font-family:inherit;font-size:.85em}
+.codewrap{position:relative}
+.copyicon{position:absolute;top:8px;right:10px;background:#191410;border:1px solid #4a4033;color:var(--c);border-radius:8px;padding:3px 9px;font-size:1rem;line-height:1.2;min-width:0}
+details.battery{background:var(--card);border:1px solid #4a4033;border-radius:14px;padding:12px 14px;margin:10px 0}
+details.battery summary{cursor:pointer;font-weight:700;color:var(--c)}
+details.battery pre{margin-top:10px}
+tr.testrow{cursor:pointer}
+tr.testrow td:first-child::before{content:"▸ ";display:inline-block;transition:transform .15s ease;margin-right:4px}
+tr.testrow.open td:first-child::before{transform:rotate(90deg)}
+tr.testdetail td{background:#191410}
+.tk-kw{color:var(--b);font-weight:700}
+.tk-str{color:var(--a)}
+.tk-com{color:var(--mut);font-style:italic}
+.tk-num{color:var(--c)}
+.tk-pp{color:var(--d);font-weight:700}
+.codeback{position:absolute;top:0;left:0;right:0;bottom:0;margin:0;background:#191410;border:1px solid #4a4033;border-radius:10px;padding:12px;font:13px/1.5 'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word;overflow:hidden;pointer-events:none;z-index:0;color:var(--txt)}
+textarea.code{position:relative;z-index:1;background:transparent;color:transparent;caret-color:var(--txt);white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word}
+textarea.code::selection{background:rgba(245,177,76,.35)}
+.codewrap .copyicon{z-index:2}
+.vizrow{display:flex;gap:18px;align-items:flex-start;justify-content:center;flex-wrap:nowrap}.vizrow>.belt,.vizrow>.pans{flex-shrink:0}.vizrow>table.dbg{width:auto}
+table.dbg{min-width:200px;font-size:.8rem;margin:0}
+table.dbg td{border:1px solid #4a4033;padding:5px 8px}
+table.dbg td:first-child{color:var(--mut)}
+.pans{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;min-height:180px;min-width:210px}
+.pans.mini{min-height:0;min-width:180px}
+.pancake{border-radius:999px;padding:7px 10px;text-align:center;font-weight:700;background:var(--d);color:#0b0f16;border:2px solid rgba(0,0,0,.25);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.pancake.top{background:var(--a)}
+.pancake.ghost{background:transparent;color:var(--mut);border:2px dashed #4a4033;box-shadow:none}
+.belt{position:relative;width:280px;max-width:100%;height:78px;border-radius:12px;overflow:hidden;border:1px solid #4a4033;background-color:#191410;background-image:repeating-linear-gradient(45deg,#2c2318 0 14px,#231b12 14px 28px);animation:beltmove 1.1s linear infinite}
+.belt.mini{width:240px;height:74px}
+@keyframes beltmove{from{background-position:0 0}to{background-position:28px 0}}
+.box{position:absolute;top:13px;width:48px;height:48px;border-radius:10px;background:var(--d);color:#0b0f16;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.box b{font-size:1.05rem}
+.box i{font-style:normal;font-size:.62rem;opacity:.75}
+.box.front{background:var(--b)}
+@media(max-width:520px){.vizrow{flex-wrap:wrap}}
+input.txt{background:#191410;border:1px solid #4a4033;border-radius:10px;color:var(--txt);padding:10px 12px;font:13px/1.5 'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;min-width:140px;max-width:100%}
+input[type=number].txt{width:140px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🥞📥 STACK QUEUE</h1>
+<nav class="idx">Índice: <a href="#trabajarq">Cómo trabajar</a> <a href="#pila">Pila</a> <a href="#cola">Cola</a> <a href="#contratoq">Contrato</a> <a href="#lab-cs">crear pila</a> <a href="#lab-push">push</a> <a href="#lab-pop">pop</a> <a href="#lab-peek">peek</a> <a href="#lab-cls">clear pila</a> <a href="#lab-cq">crear cola</a> <a href="#lab-enq">enqueue</a> <a href="#lab-deq">dequeue</a> <a href="#lab-front">front</a> <a href="#lab-count">count</a> <a href="#lab-clq">clear cola</a> <a href="#checkq">Auto-check</a></nav>
+<p class="mut">Pila = torre de platos: solo tocas el de arriba. Cola = fila del banco: atiendes al primero y los nuevos van al final.</p>
+
+<h2 id="trabajarq">Cómo trabajar (compila aquí mismo)</h2>
+<div class="card">
+<ol class="steps">
+<li>Edita el esqueleto de tu lab y completa la función.</li>
+<li>Pulsa <b>Compilar y correr aquí</b>.</li>
+<li>Lee el mensaje: valida solo el paso actual; la tabla completa es informativa.</li>
+<li>Implementa paso a paso y corre tras cada paso. El resto fallará hasta implementar los pasos siguientes.</li>
+</ol>
+<p class="mut">La guía compila y ejecuta tu código en Godbolt y califica la salida al instante. Donde C++ devuelve <code>bool</code> con <code>int&amp;</code>, el harness guarda la salida en esa referencia. Necesitas internet. Funciona al abrir el archivo directo, sin servidor local.</p>
+</div>
+
+<h2 id="pila">1 · Pila <span class="tag">LIFO · ayuda visual, no califica</span></h2>
+<div class="card">
+<p class="mut">Ayuda visual, no califica: recorre los pasos con los botones para ver el orden LIFO.</p>
+<div class="vizrow"><div class="pans" id="ss"></div><table class="dbg" id="dbgS"></table></div>
+<div class="note" id="sn"></div>
+<div class="stepn" id="ssn"></div>
+<div class="prog" id="progS"></div>
+<div class="btns"><button id="sprev" class="icon" aria-label="Anterior">◀◀</button><button id="splay" class="icon" aria-label="Reproducir">▶</button><button id="snext" class="icon" aria-label="Siguiente">▶▶</button><button id="sreload" class="icon" aria-label="Reiniciar">↻</button></div>
+</div>
+<div class="card">
+<h3>Pila: prueba manual <span class="tag">práctica libre, no califica</span></h3>
+<p class="mut">Escribe un número y usa los botones. Es un espejo local de ArrayStack (MAX 64, top_position).</p>
+<div class="demorow"><input id="pile-input" class="txt" type="number" placeholder="ej. 10" aria-label="Valor para la pila"><button id="pile-push">push</button><button id="pile-pop" class="ghost">pop</button><button id="pile-peek" class="ghost">peek</button><button id="pile-clear" class="ghost">clear</button></div>
+<div class="vizrow"><div class="pans" id="pile-sandbox" style="max-height:320px;overflow-y:auto"></div><table class="dbg" id="dbgPileSandbox"></table></div>
+<div class="log" id="pile-msg">Pila vacía. top_position = -1.</div>
+</div>
+
+<h2 id="cola">2 · Cola <span class="tag">FIFO · circular · ayuda visual, no califica</span></h2>
+<div class="card">
+<p class="mut">Ayuda visual, no califica: recorre los pasos con los botones para ver cómo el fondo envuelve al inicio.</p>
+<div class="vizrow"><div class="belt" id="qs"></div><table class="dbg" id="dbgQ"></table></div>
+<div class="note" id="qn"></div>
+<div class="stepn" id="qsn"></div>
+<div class="prog" id="progQ"></div>
+<div class="btns"><button id="qprev" class="icon" aria-label="Anterior">◀◀</button><button id="qplay" class="icon" aria-label="Reproducir">▶</button><button id="qnext" class="icon" aria-label="Siguiente">▶▶</button><button id="qreload" class="icon" aria-label="Reiniciar">↻</button></div>
+</div>
+<div class="card">
+<h3>Cola: prueba manual <span class="tag">práctica libre, no califica</span></h3>
+<p class="mut">Escribe un número y usa los botones. Espejo local de ArrayQueue (MAX 64, circular). Para ver el envolvimiento: llena, saca algunos y vuelve a agregar; mira front_index y back_index.</p>
+<div class="demorow"><input id="queue-input" class="txt" type="number" placeholder="ej. 10" aria-label="Valor para la cola"><button id="queue-enq">enqueue</button><button id="queue-deq" class="ghost">dequeue</button><button id="queue-front" class="ghost">front</button><button id="queue-clear" class="ghost">clear</button></div>
+<div class="vizrow"><div class="belt" id="queue-sandbox"></div><table class="dbg" id="dbgQueueSandbox"></table></div>
+<div class="log" id="queue-msg">Cola vacía. f=0 b=0 n=0.</div>
+</div>
+
+<h2 id="contratoq">3 · Tu contrato (esqueleto real)</h2>
+<div class="card">
+<pre>namespace array_stack {
+constexpr int MAX_STACK_SIZE = 64;
+struct ArrayStack {
+    std::array&lt;int, MAX_STACK_SIZE&gt; values{};
+    int top_position = -1;
+};
+ArrayStack create_stack();
+bool push(ArrayStack&amp; stack, int value);
+bool pop(ArrayStack&amp; stack, int&amp; retrieved_value);
+bool peek_value(const ArrayStack&amp; stack, int&amp; top_value);
+void clear_stack(ArrayStack&amp; stack);
+}
+namespace array_queue {
+constexpr int MAX_QUEUE_SIZE = 64;
+struct ArrayQueue {
+    std::array&lt;int, MAX_QUEUE_SIZE&gt; values{};
+    int front_index = 0;
+    int back_index = 0;
+    int stored_count = 0;
+};
+ArrayQueue create_queue();
+bool enqueue(ArrayQueue&amp; queue, int value);
+bool dequeue(ArrayQueue&amp; queue, int&amp; retrieved_value);
+bool front_value(const ArrayQueue&amp; queue, int&amp; front_copy);
+int stored_count(const ArrayQueue&amp; queue);
+void clear_queue(ArrayQueue&amp; queue);
+}
+heredadas, solo uso comparativo:
+namespace linked_stack {
+struct LinkedStackNode {
+    int value = 0;
+    LinkedStackNode* next_node = nullptr;
+};
+struct LinkedStack {
+    LinkedStackNode* top_node = nullptr;
+    int value_count = 0;
+};
+}
+namespace linked_queue {
+struct LinkedQueueNode {
+    int value = 0;
+    LinkedQueueNode* next_node = nullptr;
+};
+struct LinkedQueue {
+    LinkedQueueNode* front_node = nullptr;
+    LinkedQueueNode* back_node = nullptr;
+    int stored_count = 0;
+};
+}</pre>
+<table>
+<tr><th>Firma C++ (repo y harness)</th><th>Notas</th></tr>
+<tr><td><code>array_stack::ArrayStack array_stack::create_stack()</code></td><td>Pila con <code>top_position</code> en -1.</td></tr>
+<tr><td><code>bool array_stack::push(ArrayStack&amp; stack, int value)</code></td><td>MAX 64. Llena: <code>false</code>.</td></tr>
+<tr><td><code>bool array_stack::pop(ArrayStack&amp; stack, int&amp; retrieved_value)</code></td><td>Guarda lo retirado en la referencia. Vacía: <code>false</code>.</td></tr>
+<tr><td><code>bool array_stack::peek_value(const ArrayStack&amp; stack, int&amp; top_value)</code></td><td>Copia el tope en la referencia. No muta.</td></tr>
+<tr><td><code>void array_stack::clear_stack(ArrayStack&amp; stack)</code></td><td>Deja <code>top_position</code> en -1.</td></tr>
+<tr><td><code>array_queue::ArrayQueue array_queue::create_queue()</code></td><td>Cola con frente, fondo y conteo en 0.</td></tr>
+<tr><td><code>bool array_queue::enqueue(ArrayQueue&amp; queue, int value)</code></td><td>MAX 64. Llena: <code>false</code>.</td></tr>
+<tr><td><code>bool array_queue::dequeue(ArrayQueue&amp; queue, int&amp; retrieved_value)</code></td><td>Guarda el frente en la referencia. Vacía: <code>false</code>.</td></tr>
+<tr><td><code>bool array_queue::front_value(const ArrayQueue&amp; queue, int&amp; front_copy)</code></td><td>Copia el frente en la referencia. No muta.</td></tr>
+<tr><td><code>int array_queue::stored_count(const ArrayQueue&amp; queue)</code></td><td>Devuelve el conteo.</td></tr>
+<tr><td><code>void array_queue::clear_queue(ArrayQueue&amp; queue)</code></td><td>Deja frente, fondo y conteo en 0.</td></tr>
+</table>
+<p class="mut">En C++ <code>values[]</code> conserva basura tras pop/dequeue/clear; la vista viva es <code>values[0..top]</code> (pila) o los <code>stored_count</code> desde <code>front_index</code> (cola).</p>
+</div>
+
+<h2>4 · Labs de la pila</h2>
+<div class="lab" id="lab-cs">
+<h3>create_stack() → pila vacía <span class="tag">LIFO</span></h3>
+<table class="argtable"><tr><th>Parte</th><th>Detalle</th></tr>
+<tr><td>Argumentos</td><td>Ninguno.</td></tr>
+<tr><td>Salida</td><td>Una pila con <code>top_position</code> en -1.</td></tr>
+<tr><td>Por qué -1</td><td>La primera posición válida es 0; -1 significa "vacía" sin ambigüedad.</td></tr>
+</table>
+<ol class="steps"><li>Crea una pila vacía.</li><li>Pon el tope en -1: ninguna posición ocupada.</li></ol>
+<p class="mut">Copia este esqueleto y completa el cuerpo. La firma es exacta: no la cambies.</p>
+<div class="codewrap"><textarea class="code" id="sk-cs">ArrayStack create_stack() {
+// Paso 1: Crea una pila vacía.
+// Paso 2: Pon el tope en -1: ninguna posición ocupada.
+ArrayStack stack;
+stack.top_position = 0;
+return stack;
+}
+</textarea><button class="copyicon" id="cp-ic-cs" aria-label="Copiar">⧉</button></div>
+<p class="mut">Pulsa el botón para compilar y calificar al instante. La tabla muestra el resultado por prueba.</p>
+<div hidden id="har-cs">#include &lt;array&gt;
+#include &lt;iostream&gt;
+namespace array_stack {
+constexpr int MAX_STACK_SIZE = 64;
+struct ArrayStack {
+std::array&lt;int, MAX_STACK_SIZE&gt; values{};
+int top_position = -1;
+};
+ArrayStack create_stack();
+// TU FUNCIÓN AQUÍ
+}
+int main() {
+array_stack::ArrayStack a = array_stack::create_stack();
+if (a.top_position != -1) {
+std::cout &lt;&lt; &quot;FAIL crea_vacia tope=&quot; &lt;&lt; a.top_position &lt;&lt; &quot; esperaba=-1\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK crea_vacia\n&quot;;
+}
+array_stack::ArrayStack b = array_stack::create_stack();
+array_stack::ArrayStack c = array_stack::create_stack();
+c.values[0] = 99;
+c.top_position = 0;
+if (b.top_position != -1 || b.values[0] != 0) {
+std::cout &lt;&lt; &quot;FAIL nueva_independiente comparte_estado\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK nueva_independiente\n&quot;;
+}
+return 0;
+}
+</div>
+<div class="demorow"><button id="run-cs">Compilar y correr aquí</button><span class="tag"><kbd>Ctrl+Enter</kbd> en el editor también compila</span></div>
+<div class="log" id="run-status-cs">Compila en Godbolt con internet. Funciona al abrir el archivo directo, sin servidor local.</div>
+<div class="log" id="log-cs">Pulsa Compilar y correr aquí para calificar.</div>
+<div class="vizrow"><div class="pans mini"><div class="pancake ghost" style="width:118px">vacía</div><div class="cap">t = -1</div></div><table class="dbg"><tr><td>top_position</td><td><code>-1</code></td></tr><tr><td>tope = values[top]</td><td><code>—</code></td></tr><tr><td>vacía (bool)</td><td><code>true</code></td></tr><tr><td>llena (bool)</td><td><code>false</code></td></tr></table></div>
+<details class="battery"><summary>Ver pruebas</summary><table id="bat-cs"><tr><th>Prueba</th><th>Línea esperada</th><th>Detectado</th><th>¿Pasa?</th></tr><tr><td>vacía: t es -1</td><td><code>OK crea_vacia</code></td><td id="bat-cs-g0">…</td><td id="bat-cs-c0">…</td></tr><tr><td>nueva e independiente</td><td><code>OK nueva_independiente</code></td><td id="bat-cs-g1">…</td><td id="bat-cs-c1">…</td></tr></table><pre class="mainview" id="main-cs"></pre></details>
+</div>
+<div class="lab" id="lab-push">
+<h3>push(stack, value) → bool <span class="tag">LIFO</span></h3>
+<table class="argtable"><tr><th>Parte</th><th>Detalle</th></tr>
+<tr><td>Argumentos</td><td><code>stack</code> la pila y <code>value</code> el valor.</td></tr>
+<tr><td>Salida</td><td><code>true</code> si entró, <code>false</code> si está llena.</td></tr>
+<tr><td>Por qué revisar antes</td><td>Escribir fuera del arreglo rompe memoria; el chequeo previo lo evita.</td></tr>
+</table>
+<ol class="steps"><li>Si el tope + 1 llega al máximo (64), rechaza: devuelve falso.</li><li>Sube el tope y guarda el valor.</li></ol>
+<p class="mut">Copia este esqueleto y completa el cuerpo. La firma es exacta: no la cambies.</p>
+<div class="codewrap"><textarea class="code" id="sk-push">bool push(ArrayStack& stack, int value) {
+// Paso 1: Si el tope + 1 llega al máximo (64), rechaza: devuelve falso.
+// Paso 2: Sube el tope y guarda el valor.
+(void)stack;
+(void)value;
+return true;
+}
+</textarea><button class="copyicon" id="cp-ic-push" aria-label="Copiar">⧉</button></div>
+<p class="mut">Pulsa el botón para compilar y calificar al instante. La tabla muestra el resultado por prueba.</p>
+<div hidden id="har-push">#include &lt;array&gt;
+#include &lt;iostream&gt;
+namespace array_stack {
+constexpr int MAX_STACK_SIZE = 64;
+struct ArrayStack {
+std::array&lt;int, MAX_STACK_SIZE&gt; values{};
+int top_position = -1;
+};
+bool push(ArrayStack&amp; stack, int value);
+// TU FUNCIÓN AQUÍ
+}
+int main() {
+array_stack::ArrayStack s0;
+s0.top_position = -1;
+bool r0 = array_stack::push(s0, 10);
+if (r0 != true || s0.top_position != 0 || s0.values[0] != 10) {
+std::cout &lt;&lt; &quot;FAIL push_vacia r=&quot; &lt;&lt; r0 &lt;&lt; &quot; tope=&quot; &lt;&lt; s0.top_position &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK push_vacia\n&quot;;
+}
+array_stack::ArrayStack f;
+f.top_position = -1;
+bool fill_ok = true;
+for (int k = 0; k &lt; 64; ++k) {
+if (array_stack::push(f, k) != true) {
+fill_ok = false;
+}
+}
+if (fill_ok != true || f.top_position != 63) {
+std::cout &lt;&lt; &quot;FAIL push_llenar tope=&quot; &lt;&lt; f.top_position &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK push_llenar\n&quot;;
+}
+array_stack::ArrayStack full;
+full.top_position = 63;
+for (int k = 0; k &lt; 64; ++k) {
+full.values[k] = k;
+}
+bool r65 = array_stack::push(full, 999);
+bool same = r65 == false &amp;&amp; full.top_position == 63;
+for (int k = 0; k &lt; 64 &amp;&amp; same; ++k) {
+if (full.values[k] != k) {
+same = false;
+}
+}
+if (same != true) {
+std::cout &lt;&lt; &quot;FAIL push_llena r=&quot; &lt;&lt; r65 &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK push_llena\n&quot;;
+}
+array_stack::ArrayStack st;
+st.top_position = 1;
+st.values[0] = 10;
+st.values[1] = 20;
+st.values[2] = 30;
+bool rr = array_stack::push(st, 40);
+if (rr != true || st.top_position != 2 || st.values[2] != 40) {
+std::cout &lt;&lt; &quot;FAIL push_reusa tope=&quot; &lt;&lt; st.top_position &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK push_reusa\n&quot;;
+}
+return 0;
+}
+</div>
+<div class="demorow"><button id="run-push">Compilar y correr aquí</button><span class="tag"><kbd>Ctrl+Enter</kbd> en el editor también compila</span></div>
+<div class="log" id="run-status-push">Compila en Godbolt con internet. Funciona al abrir el archivo directo, sin servidor local.</div>
+<div class="log" id="log-push">Pulsa Compilar y correr aquí para calificar.</div>
+<div class="vizrow"><div class="pans mini"><div class="pancake top" style="width:144px">20</div><div class="pancake" style="width:118px">10</div><div class="cap">+ 20 ⇒ tope = 20</div></div><table class="dbg"><tr><td>top_position</td><td><code>1</code></td></tr><tr><td>tope = values[top]</td><td><code>20</code></td></tr><tr><td>vacía (bool)</td><td><code>false</code></td></tr><tr><td>llena (bool)</td><td><code>false</code></td></tr></table></div>
+<details class="battery"><summary>Ver pruebas</summary><table id="bat-push"><tr><th>Prueba</th><th>Línea esperada</th><th>Detectado</th><th>¿Pasa?</th></tr><tr><td>vacía +10 → true</td><td><code>OK push_vacia</code></td><td id="bat-push-g0">…</td><td id="bat-push-c0">…</td></tr><tr><td>llenar 64 → todos true</td><td><code>OK push_llenar</code></td><td id="bat-push-g1">…</td><td id="bat-push-c1">…</td></tr><tr><td>llena +999 rechaza</td><td><code>OK push_llena</code></td><td id="bat-push-g2">…</td><td id="bat-push-c2">…</td></tr><tr><td>reusa hueco con dato viejo +40</td><td><code>OK push_reusa</code></td><td id="bat-push-g3">…</td><td id="bat-push-c3">…</td></tr></table><pre class="mainview" id="main-push"></pre></details>
+</div>
+<div class="lab" id="lab-pop">
+<h3>pop(stack, retrieved_value) → bool <span class="tag">LIFO</span></h3>
+<table class="argtable"><tr><th>Parte</th><th>Detalle</th></tr>
+<tr><td>Argumentos</td><td><code>stack</code> la pila y <code>retrieved_value</code> donde se guarda la salida.</td></tr>
+<tr><td>Salida</td><td><code>true</code> con el valor retirado, o <code>false</code> si estaba vacía.</td></tr>
+<tr><td>Por qué no borra</td><td>Mover el tope basta; el dato viejo se sobrescribe solo después.</td></tr>
+</table>
+<ol class="steps"><li>Si el tope es -1, rechaza: devuelve falso.</li><li>Si no, guarda el tope en <code>retrieved_value</code>, baja el tope y devuelve verdadero.</li></ol>
+<p class="mut">Copia este esqueleto y completa el cuerpo. La firma es exacta: no la cambies.</p>
+<div class="codewrap"><textarea class="code" id="sk-pop">bool pop(ArrayStack& stack, int& retrieved_value) {
+// Paso 1: Si el tope es -1, rechaza: devuelve falso.
+// Paso 2: Si no, guarda el tope en retrieved_value, baja el tope y devuelve verdadero.
+(void)stack;
+retrieved_value = 0;
+return true;
+}
+</textarea><button class="copyicon" id="cp-ic-pop" aria-label="Copiar">⧉</button></div>
+<p class="mut">Pulsa el botón para compilar y calificar al instante. La tabla muestra el resultado por prueba.</p>
+<div hidden id="har-pop">#include &lt;array&gt;
+#include &lt;iostream&gt;
+namespace array_stack {
+constexpr int MAX_STACK_SIZE = 64;
+struct ArrayStack {
+std::array&lt;int, MAX_STACK_SIZE&gt; values{};
+int top_position = -1;
+};
+bool pop(ArrayStack&amp; stack, int&amp; retrieved_value);
+// TU FUNCIÓN AQUÍ
+}
+int main() {
+array_stack::ArrayStack s;
+s.top_position = 2;
+s.values[0] = 10;
+s.values[1] = 20;
+s.values[2] = 30;
+int a = 0;
+int b = 0;
+bool ra = array_stack::pop(s, a);
+int t_after = s.top_position;
+bool rb = array_stack::pop(s, b);
+if (ra != true || a != 30 || t_after != 1 || rb != true || b != 20 || s.top_position != 0) {
+std::cout &lt;&lt; &quot;FAIL pop_lifo a=&quot; &lt;&lt; a &lt;&lt; &quot; b=&quot; &lt;&lt; b &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK pop_lifo\n&quot;;
+}
+array_stack::ArrayStack d;
+d.top_position = 2;
+d.values[0] = 10;
+d.values[1] = 20;
+d.values[2] = 30;
+int x = 0;
+int y = 0;
+int z = 0;
+int w = -1;
+bool r1 = array_stack::pop(d, x);
+bool r2 = array_stack::pop(d, y);
+bool r3 = array_stack::pop(d, z);
+bool r4 = array_stack::pop(d, w);
+if (r1 != true || x != 30 || r2 != true || y != 20 || r3 != true || z != 10 || r4 != false) {
+std::cout &lt;&lt; &quot;FAIL pop_drena x=&quot; &lt;&lt; x &lt;&lt; &quot; y=&quot; &lt;&lt; y &lt;&lt; &quot; z=&quot; &lt;&lt; z &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK pop_drena\n&quot;;
+}
+array_stack::ArrayStack e;
+e.top_position = -1;
+int v = -1;
+bool re = array_stack::pop(e, v);
+if (re != false || e.top_position != -1) {
+std::cout &lt;&lt; &quot;FAIL pop_vacia tope=&quot; &lt;&lt; e.top_position &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK pop_vacia\n&quot;;
+}
+return 0;
+}
+</div>
+<div class="demorow"><button id="run-pop">Compilar y correr aquí</button><span class="tag"><kbd>Ctrl+Enter</kbd> en el editor también compila</span></div>
+<div class="log" id="run-status-pop">Compila en Godbolt con internet. Funciona al abrir el archivo directo, sin servidor local.</div>
+<div class="log" id="log-pop">Pulsa Compilar y correr aquí para calificar.</div>
+<div class="vizrow"><div class="pans mini"><div class="pancake top" style="width:170px">30</div><div class="pancake" style="width:144px">20</div><div class="pancake" style="width:118px">10</div><div class="cap">pop ⇒ sale 30</div></div><table class="dbg"><tr><td>top_position</td><td><code>2</code></td></tr><tr><td>tope = values[top]</td><td><code>30</code></td></tr><tr><td>vacía (bool)</td><td><code>false</code></td></tr><tr><td>llena (bool)</td><td><code>false</code></td></tr></table></div>
+<details class="battery"><summary>Ver pruebas</summary><table id="bat-pop"><tr><th>Prueba</th><th>Línea esperada</th><th>Detectado</th><th>¿Pasa?</th></tr><tr><td>LIFO: 30 luego 20</td><td><code>OK pop_lifo</code></td><td id="bat-pop-g0">…</td><td id="bat-pop-c0">…</td></tr><tr><td>drena 10 y vacía rechaza</td><td><code>OK pop_drena</code></td><td id="bat-pop-g1">…</td><td id="bat-pop-c1">…</td></tr><tr><td>vacía rechaza</td><td><code>OK pop_vacia</code></td><td id="bat-pop-g2">…</td><td id="bat-pop-c2">…</td></tr></table><pre class="mainview" id="main-pop"></pre></details>
+</div>
+<div class="lab" id="lab-peek">
+<h3>peek_value(stack, top_value) → bool <span class="tag">LIFO</span></h3>
+<table class="argtable"><tr><th>Parte</th><th>Detalle</th></tr>
+<tr><td>Argumentos</td><td><code>stack</code> la pila y <code>top_value</code> donde se copia la salida.</td></tr>
+<tr><td>Salida</td><td><code>true</code> con el valor del tope, o <code>false</code>. Nada se mueve.</td></tr>
+<tr><td>Por qué mirar sin sacar</td><td>A veces solo quieres saber qué sigue sin perderlo.</td></tr>
+</table>
+<ol class="steps"><li>Si está vacía, devuelve falso.</li><li>Si no, copia el tope en <code>top_value</code> sin moverlo y devuelve verdadero.</li></ol>
+<p class="mut">Copia este esqueleto y completa el cuerpo. La firma es exacta: no la cambies.</p>
+<div class="codewrap"><textarea class="code" id="sk-peek">bool peek_value(const ArrayStack& stack, int& top_value) {
+// Paso 1: Si está vacía, devuelve falso.
+// Paso 2: Si no, copia el tope en top_value sin moverlo y devuelve verdadero.
+(void)stack;
+top_value = 0;
+return true;
+}
+</textarea><button class="copyicon" id="cp-ic-peek" aria-label="Copiar">⧉</button></div>
+<p class="mut">Pulsa el botón para compilar y calificar al instante. La tabla muestra el resultado por prueba.</p>
+<div hidden id="har-peek">#include &lt;array&gt;
+#include &lt;iostream&gt;
+namespace array_stack {
+constexpr int MAX_STACK_SIZE = 64;
+struct ArrayStack {
+std::array&lt;int, MAX_STACK_SIZE&gt; values{};
+int top_position = -1;
+};
+bool peek_value(const ArrayStack&amp; stack, int&amp; top_value);
+// TU FUNCIÓN AQUÍ
+}
+int main() {
+array_stack::ArrayStack s;
+s.top_position = 1;
+s.values[0] = 10;
+s.values[1] = 20;
+int a = -1;
+int b = -1;
+bool r1 = array_stack::peek_value(s, a);
+bool r2 = array_stack::peek_value(s, b);
+if (r1 != true || a != 20 || r2 != true || b != 20 || s.top_position != 1 || s.values[1] != 20) {
+std::cout &lt;&lt; &quot;FAIL peek_ve v=&quot; &lt;&lt; a &lt;&lt; &quot; tope=&quot; &lt;&lt; s.top_position &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK peek_ve\n&quot;;
+}
+array_stack::ArrayStack e;
+e.top_position = -1;
+int v = -1;
+bool re = array_stack::peek_value(e, v);
+if (re != false) {
+std::cout &lt;&lt; &quot;FAIL peek_vacia r=&quot; &lt;&lt; re &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK peek_vacia\n&quot;;
+}
+return 0;
+}
+</div>
+<div class="demorow"><button id="run-peek">Compilar y correr aquí</button><span class="tag"><kbd>Ctrl+Enter</kbd> en el editor también compila</span></div>
+<div class="log" id="run-status-peek">Compila en Godbolt con internet. Funciona al abrir el archivo directo, sin servidor local.</div>
+<div class="log" id="log-peek">Pulsa Compilar y correr aquí para calificar.</div>
+<div class="vizrow"><div class="pans mini"><div class="pancake top" style="width:144px">20</div><div class="pancake" style="width:118px">10</div><div class="cap">👁 ve 20, no lo saca</div></div><table class="dbg"><tr><td>top_position</td><td><code>1</code></td></tr><tr><td>tope = values[top]</td><td><code>20</code></td></tr><tr><td>vacía (bool)</td><td><code>false</code></td></tr><tr><td>llena (bool)</td><td><code>false</code></td></tr></table></div>
+<details class="battery"><summary>Ver pruebas</summary><table id="bat-peek"><tr><th>Prueba</th><th>Línea esperada</th><th>Detectado</th><th>¿Pasa?</th></tr><tr><td>ve 20 sin mutar</td><td><code>OK peek_ve</code></td><td id="bat-peek-g0">…</td><td id="bat-peek-c0">…</td></tr><tr><td>vacía rechaza</td><td><code>OK peek_vacia</code></td><td id="bat-peek-g1">…</td><td id="bat-peek-c1">…</td></tr></table><pre class="mainview" id="main-peek"></pre></details>
+</div>
+<div class="lab" id="lab-cls">
+<h3>clear_stack(stack) <span class="tag">LIFO</span></h3>
+<table class="argtable"><tr><th>Parte</th><th>Detalle</th></tr>
+<tr><td>Argumentos</td><td><code>stack</code> la pila.</td></tr>
+<tr><td>Salida</td><td>Nada; la pila queda vacía.</td></tr>
+<tr><td>Por qué así</td><td>Vaciar es instantáneo, sin borrar uno por uno.</td></tr>
+</table>
+<ol class="steps"><li>Pon el tope en -1.</li><li>La vista viva <code>values[0..top]</code> queda vacía.</li></ol>
+<p class="mut">Copia este esqueleto y completa el cuerpo. La firma es exacta: no la cambies.</p>
+<div class="codewrap"><textarea class="code" id="sk-cls">void clear_stack(ArrayStack& stack) {
+// Paso 1: Pon el tope en -1.
+// Paso 2: La vista viva values[0..top] queda vacía.
+(void)stack;
+}
+</textarea><button class="copyicon" id="cp-ic-cls" aria-label="Copiar">⧉</button></div>
+<p class="mut">Pulsa el botón para compilar y calificar al instante. La tabla muestra el resultado por prueba.</p>
+<div hidden id="har-cls">#include &lt;array&gt;
+#include &lt;iostream&gt;
+namespace array_stack {
+constexpr int MAX_STACK_SIZE = 64;
+struct ArrayStack {
+std::array&lt;int, MAX_STACK_SIZE&gt; values{};
+int top_position = -1;
+};
+void clear_stack(ArrayStack&amp; stack);
+// TU FUNCIÓN AQUÍ
+}
+int main() {
+array_stack::ArrayStack s;
+s.top_position = 1;
+s.values[0] = 10;
+s.values[1] = 20;
+array_stack::clear_stack(s);
+if (s.top_position != -1) {
+std::cout &lt;&lt; &quot;FAIL clear_vacia tope=&quot; &lt;&lt; s.top_position &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK clear_vacia\n&quot;;
+}
+array_stack::ArrayStack w;
+w.top_position = 1;
+w.values[0] = 10;
+w.values[1] = 20;
+array_stack::clear_stack(w);
+array_stack::clear_stack(w);
+if (w.top_position != -1) {
+std::cout &lt;&lt; &quot;FAIL clear_doble tope=&quot; &lt;&lt; w.top_position &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK clear_doble\n&quot;;
+}
+return 0;
+}
+</div>
+<div class="demorow"><button id="run-cls">Compilar y correr aquí</button><span class="tag"><kbd>Ctrl+Enter</kbd> en el editor también compila</span></div>
+<div class="log" id="run-status-cls">Compila en Godbolt con internet. Funciona al abrir el archivo directo, sin servidor local.</div>
+<div class="log" id="log-cls">Pulsa Compilar y correr aquí para calificar.</div>
+<div class="vizrow"><div class="pans mini"><div class="pancake ghost" style="width:118px">vacía</div><div class="cap">clear ⇒ t = -1</div></div><table class="dbg"><tr><td>top_position</td><td><code>-1</code></td></tr><tr><td>tope = values[top]</td><td><code>—</code></td></tr><tr><td>vacía (bool)</td><td><code>true</code></td></tr><tr><td>llena (bool)</td><td><code>false</code></td></tr></table></div>
+<details class="battery"><summary>Ver pruebas</summary><table id="bat-cls"><tr><th>Prueba</th><th>Línea esperada</th><th>Detectado</th><th>¿Pasa?</th></tr><tr><td>t -1 tras clear</td><td><code>OK clear_vacia</code></td><td id="bat-cls-g0">…</td><td id="bat-cls-c0">…</td></tr><tr><td>doble clear sigue en -1</td><td><code>OK clear_doble</code></td><td id="bat-cls-g1">…</td><td id="bat-cls-c1">…</td></tr></table><pre class="mainview" id="main-cls"></pre></details>
+</div>
+
+<h2>5 · Labs de la cola</h2>
+<div class="lab" id="lab-cq">
+<h3>create_queue() → cola vacía <span class="tag">FIFO · circular</span></h3>
+<table class="argtable"><tr><th>Parte</th><th>Detalle</th></tr>
+<tr><td>Argumentos</td><td>Ninguno.</td></tr>
+<tr><td>Salida</td><td>Cola con <code>front_index</code>, <code>back_index</code> y <code>stored_count</code> en cero.</td></tr>
+<tr><td>Por qué juntos</td><td>Frente y fondo arrancan en el mismo punto: no hay nadie en fila.</td></tr>
+</table>
+<ol class="steps"><li>Crea una cola vacía.</li><li>Pon frente, fondo y conteo en cero.</li></ol>
+<p class="mut">Copia este esqueleto y completa el cuerpo. La firma es exacta: no la cambies.</p>
+<div class="codewrap"><textarea class="code" id="sk-cq">ArrayQueue create_queue() {
+// Paso 1: Crea una cola vacía.
+// Paso 2: Pon frente, fondo y conteo en cero.
+ArrayQueue queue;
+queue.front_index = 0;
+queue.back_index = 0;
+queue.stored_count = 1;
+return queue;
+}
+</textarea><button class="copyicon" id="cp-ic-cq" aria-label="Copiar">⧉</button></div>
+<p class="mut">Pulsa el botón para compilar y calificar al instante. La tabla muestra el resultado por prueba.</p>
+<div hidden id="har-cq">#include &lt;array&gt;
+#include &lt;iostream&gt;
+namespace array_queue {
+constexpr int MAX_QUEUE_SIZE = 64;
+struct ArrayQueue {
+std::array&lt;int, MAX_QUEUE_SIZE&gt; values{};
+int front_index = 0;
+int back_index = 0;
+int stored_count = 0;
+};
+ArrayQueue create_queue();
+// TU FUNCIÓN AQUÍ
+}
+int main() {
+array_queue::ArrayQueue q = array_queue::create_queue();
+if (q.front_index != 0 || q.back_index != 0 || q.stored_count != 0) {
+std::cout &lt;&lt; &quot;FAIL crea_cero f=&quot; &lt;&lt; q.front_index &lt;&lt; &quot; b=&quot; &lt;&lt; q.back_index &lt;&lt; &quot; n=&quot; &lt;&lt; q.stored_count &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK crea_cero\n&quot;;
+}
+if (q.values.size() != 64U) {
+std::cout &lt;&lt; &quot;FAIL crea_64 tam=&quot; &lt;&lt; q.values.size() &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK crea_64\n&quot;;
+}
+array_queue::ArrayQueue a = array_queue::create_queue();
+array_queue::ArrayQueue b = array_queue::create_queue();
+a.values[0] = 999;
+if (b.values[0] != 0) {
+std::cout &lt;&lt; &quot;FAIL crea_independiente comparte_estado\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK crea_independiente\n&quot;;
+}
+return 0;
+}
+</div>
+<div class="demorow"><button id="run-cq">Compilar y correr aquí</button><span class="tag"><kbd>Ctrl+Enter</kbd> en el editor también compila</span></div>
+<div class="log" id="run-status-cq">Compila en Godbolt con internet. Funciona al abrir el archivo directo, sin servidor local.</div>
+<div class="log" id="log-cq">Pulsa Compilar y correr aquí para calificar.</div>
+<div class="vizrow"><div><div class="belt mini"></div><div class="cap">f = b = n = 0</div></div><table class="dbg"><tr><td>front_index</td><td><code>0</code></td></tr><tr><td>back_index</td><td><code>0</code></td></tr><tr><td>stored_count</td><td><code>0</code></td></tr><tr><td>frente = values[front]</td><td><code>—</code></td></tr><tr><td>vacía (bool)</td><td><code>true</code></td></tr><tr><td>llena (bool)</td><td><code>false</code></td></tr></table></div>
+<details class="battery"><summary>Ver pruebas</summary><table id="bat-cq"><tr><th>Prueba</th><th>Línea esperada</th><th>Detectado</th><th>¿Pasa?</th></tr><tr><td>f=b=n=0</td><td><code>OK crea_cero</code></td><td id="bat-cq-g0">…</td><td id="bat-cq-c0">…</td></tr><tr><td>values con 64 casillas</td><td><code>OK crea_64</code></td><td id="bat-cq-g1">…</td><td id="bat-cq-c1">…</td></tr><tr><td>independiente: dos colas</td><td><code>OK crea_independiente</code></td><td id="bat-cq-g2">…</td><td id="bat-cq-c2">…</td></tr></table><pre class="mainview" id="main-cq"></pre></details>
+</div>
+<div class="lab" id="lab-enq">
+<h3>enqueue(queue, value) → bool <span class="tag">FIFO · circular</span></h3>
+<table class="argtable"><tr><th>Parte</th><th>Detalle</th></tr>
+<tr><td>Argumentos</td><td><code>queue</code> la cola y <code>value</code> el valor.</td></tr>
+<tr><td>Salida</td><td><code>true</code> si entró, <code>false</code> si está llena.</td></tr>
+<tr><td>Por qué módulo</td><td>La cola es circular: reutiliza huecos de los que salieron.</td></tr>
+</table>
+<ol class="steps"><li>Si el conteo llegó a 64, rechaza: <code>false</code>.</li><li>Guarda donde apunta el fondo y avanza con módulo.</li><li>Sube el conteo.</li></ol>
+<p class="mut">Copia este esqueleto y completa el cuerpo. La firma es exacta: no la cambies.</p>
+<div class="codewrap"><textarea class="code" id="sk-enq">bool enqueue(ArrayQueue& queue, int value) {
+// Paso 1: Si el conteo llegó a 64, rechaza: false.
+// Paso 2: Guarda donde apunta el fondo y avanza con módulo.
+// Paso 3: Sube el conteo.
+(void)queue;
+(void)value;
+return true;
+}
+</textarea><button class="copyicon" id="cp-ic-enq" aria-label="Copiar">⧉</button></div>
+<p class="mut">Pulsa el botón para compilar y calificar al instante. La tabla muestra el resultado por prueba.</p>
+<div hidden id="har-enq">#include &lt;array&gt;
+#include &lt;iostream&gt;
+namespace array_queue {
+constexpr int MAX_QUEUE_SIZE = 64;
+struct ArrayQueue {
+std::array&lt;int, MAX_QUEUE_SIZE&gt; values{};
+int front_index = 0;
+int back_index = 0;
+int stored_count = 0;
+};
+bool enqueue(ArrayQueue&amp; queue, int value);
+// TU FUNCIÓN AQUÍ
+}
+int main() {
+array_queue::ArrayQueue q0;
+q0.front_index = 0;
+q0.back_index = 3;
+q0.stored_count = 3;
+q0.values[0] = 10;
+q0.values[1] = 20;
+q0.values[2] = 30;
+bool r0 = array_queue::enqueue(q0, 40);
+if (r0 != true || q0.values[3] != 40 || q0.back_index != 4 || q0.stored_count != 4 || q0.front_index != 0) {
+std::cout &lt;&lt; &quot;FAIL enq_simple r=&quot; &lt;&lt; r0 &lt;&lt; &quot; b=&quot; &lt;&lt; q0.back_index &lt;&lt; &quot; n=&quot; &lt;&lt; q0.stored_count &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK enq_simple\n&quot;;
+}
+array_queue::ArrayQueue q1;
+q1.front_index = 0;
+q1.back_index = 0;
+q1.stored_count = 0;
+bool fill_ok = true;
+for (int k = 0; k &lt; 64; ++k) {
+if (array_queue::enqueue(q1, k) != true) {
+fill_ok = false;
+}
+}
+if (fill_ok != true || q1.stored_count != 64) {
+std::cout &lt;&lt; &quot;FAIL enq_llenar n=&quot; &lt;&lt; q1.stored_count &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK enq_llenar\n&quot;;
+}
+array_queue::ArrayQueue q2;
+q2.front_index = 0;
+q2.back_index = 0;
+q2.stored_count = 64;
+for (int k = 0; k &lt; 64; ++k) {
+q2.values[k] = k;
+}
+bool r65 = array_queue::enqueue(q2, 999);
+bool same = r65 == false &amp;&amp; q2.stored_count == 64 &amp;&amp; q2.back_index == 0 &amp;&amp; q2.front_index == 0;
+for (int k = 0; k &lt; 64 &amp;&amp; same; ++k) {
+if (q2.values[k] != k) {
+same = false;
+}
+}
+if (same != true) {
+std::cout &lt;&lt; &quot;FAIL enq_llena r=&quot; &lt;&lt; r65 &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK enq_llena\n&quot;;
+}
+array_queue::ArrayQueue w;
+w.front_index = 0;
+w.back_index = 0;
+w.stored_count = 0;
+bool wok = true;
+for (int m = 0; m &lt; 64; ++m) {
+if (array_queue::enqueue(w, m) != true) {
+wok = false;
+}
+}
+w.front_index = (w.front_index + 2) % 64;
+w.stored_count = w.stored_count - 2;
+bool w1 = array_queue::enqueue(w, 100);
+bool w2 = array_queue::enqueue(w, 101);
+bool order_ok = wok &amp;&amp; w1 == true &amp;&amp; w2 == true &amp;&amp; w.stored_count == 64;
+for (int t = 0; t &lt; w.stored_count &amp;&amp; order_ok; ++t) {
+int want = t &lt; 62 ? t + 2 : (t == 62 ? 100 : 101);
+if (w.values[(w.front_index + t) % 64] != want) {
+order_ok = false;
+}
+}
+if (order_ok != true) {
+std::cout &lt;&lt; &quot;FAIL enq_envuelve n=&quot; &lt;&lt; w.stored_count &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK enq_envuelve\n&quot;;
+}
+array_queue::ArrayQueue qw;
+qw.front_index = 0;
+qw.back_index = 63;
+qw.stored_count = 63;
+for (int u = 0; u &lt; 63; ++u) {
+qw.values[u] = u;
+}
+bool rw = array_queue::enqueue(qw, 999);
+if (rw != true || qw.values[63] != 999 || qw.back_index != 0 || qw.stored_count != 64) {
+std::cout &lt;&lt; &quot;FAIL enq_modulo r=&quot; &lt;&lt; rw &lt;&lt; &quot; b=&quot; &lt;&lt; qw.back_index &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK enq_modulo\n&quot;;
+}
+return 0;
+}
+</div>
+<div class="demorow"><button id="run-enq">Compilar y correr aquí</button><span class="tag"><kbd>Ctrl+Enter</kbd> en el editor también compila</span></div>
+<div class="log" id="run-status-enq">Compila en Godbolt con internet. Funciona al abrir el archivo directo, sin servidor local.</div>
+<div class="log" id="log-enq">Pulsa Compilar y correr aquí para calificar.</div>
+<div class="vizrow"><div><div class="belt mini"><div class="box front" style="left:10px">10</div><div class="box" style="left:76px">20</div><div class="box" style="left:142px">30</div></div><div class="cap">+ 30 ⇒ fondo avanza (b+1)%64</div></div><table class="dbg"><tr><td>front_index</td><td><code>0</code></td></tr><tr><td>back_index</td><td><code>3</code></td></tr><tr><td>stored_count</td><td><code>3</code></td></tr><tr><td>frente = values[front]</td><td><code>10</code></td></tr><tr><td>vacía (bool)</td><td><code>false</code></td></tr><tr><td>llena (bool)</td><td><code>false</code></td></tr></table></div>
+<details class="battery"><summary>Ver pruebas</summary><table id="bat-enq"><tr><th>Prueba</th><th>Línea esperada</th><th>Detectado</th><th>¿Pasa?</th></tr><tr><td>simple +40</td><td><code>OK enq_simple</code></td><td id="bat-enq-g0">…</td><td id="bat-enq-c0">…</td></tr><tr><td>llenar 64 → todos true</td><td><code>OK enq_llenar</code></td><td id="bat-enq-g1">…</td><td id="bat-enq-c1">…</td></tr><tr><td>65.º rechaza</td><td><code>OK enq_llena</code></td><td id="bat-enq-g2">…</td><td id="bat-enq-c2">…</td></tr><tr><td>envuelve [2..63,100,101]</td><td><code>OK enq_envuelve</code></td><td id="bat-enq-g3">…</td><td id="bat-enq-c3">…</td></tr><tr><td>b63 → b0 con módulo</td><td><code>OK enq_modulo</code></td><td id="bat-enq-g4">…</td><td id="bat-enq-c4">…</td></tr></table><pre class="mainview" id="main-enq"></pre></details>
+</div>
+<div class="lab" id="lab-deq">
+<h3>dequeue(queue, retrieved_value) → bool <span class="tag">FIFO · circular</span></h3>
+<table class="argtable"><tr><th>Parte</th><th>Detalle</th></tr>
+<tr><td>Argumentos</td><td><code>queue</code> la cola y <code>retrieved_value</code> donde se guarda la salida.</td></tr>
+<tr><td>Salida</td><td><code>true</code> con el valor más antiguo, o <code>false</code> si vacía.</td></tr>
+<tr><td>Por qué el frente</td><td>Salir por el frente garantiza orden de llegada (FIFO).</td></tr>
+</table>
+<ol class="steps"><li>Si el conteo es cero, devuelve falso.</li><li>Si no, guarda el frente en <code>retrieved_value</code>, avanza con módulo y baja el conteo.</li></ol>
+<p class="mut">Copia este esqueleto y completa el cuerpo. La firma es exacta: no la cambies.</p>
+<div class="codewrap"><textarea class="code" id="sk-deq">bool dequeue(ArrayQueue& queue, int& retrieved_value) {
+// Paso 1: Si el conteo es cero, devuelve falso.
+// Paso 2: Si no, guarda el frente en retrieved_value, avanza con módulo y baja el conteo.
+(void)queue;
+retrieved_value = 0;
+return true;
+}
+</textarea><button class="copyicon" id="cp-ic-deq" aria-label="Copiar">⧉</button></div>
+<p class="mut">Pulsa el botón para compilar y calificar al instante. La tabla muestra el resultado por prueba.</p>
+<div hidden id="har-deq">#include &lt;array&gt;
+#include &lt;iostream&gt;
+namespace array_queue {
+constexpr int MAX_QUEUE_SIZE = 64;
+struct ArrayQueue {
+std::array&lt;int, MAX_QUEUE_SIZE&gt; values{};
+int front_index = 0;
+int back_index = 0;
+int stored_count = 0;
+};
+bool dequeue(ArrayQueue&amp; queue, int&amp; retrieved_value);
+// TU FUNCIÓN AQUÍ
+}
+int main() {
+array_queue::ArrayQueue q;
+q.front_index = 0;
+q.back_index = 3;
+q.stored_count = 3;
+q.values[0] = 10;
+q.values[1] = 20;
+q.values[2] = 30;
+int a = -1;
+int b = -1;
+int c = -1;
+bool ra = array_queue::dequeue(q, a);
+bool rb = array_queue::dequeue(q, b);
+bool rc = array_queue::dequeue(q, c);
+if (ra != true || a != 10 || rb != true || b != 20 || rc != true || c != 30 || q.stored_count != 0 || q.front_index != 3 || q.back_index != 3) {
+std::cout &lt;&lt; &quot;FAIL deq_fifo a=&quot; &lt;&lt; a &lt;&lt; &quot; b=&quot; &lt;&lt; b &lt;&lt; &quot; c=&quot; &lt;&lt; c &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK deq_fifo\n&quot;;
+}
+array_queue::ArrayQueue qe;
+qe.front_index = 0;
+qe.back_index = 0;
+qe.stored_count = 0;
+int e = -1;
+bool re = array_queue::dequeue(qe, e);
+if (re != false || qe.front_index != 0 || qe.back_index != 0 || qe.stored_count != 0) {
+std::cout &lt;&lt; &quot;FAIL deq_vacia r=&quot; &lt;&lt; re &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK deq_vacia\n&quot;;
+}
+array_queue::ArrayQueue w;
+w.front_index = 60;
+w.back_index = 4;
+w.stored_count = 8;
+w.values[60] = 60;
+w.values[61] = 61;
+w.values[62] = 62;
+w.values[63] = 63;
+w.values[0] = 0;
+w.values[1] = 1;
+w.values[2] = 2;
+w.values[3] = 3;
+int got[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+bool wok = true;
+for (int k = 0; k &lt; 8; ++k) {
+if (array_queue::dequeue(w, got[k]) != true) {
+wok = false;
+}
+}
+const int exp[8] = {60, 61, 62, 63, 0, 1, 2, 3};
+for (int k = 0; k &lt; 8 &amp;&amp; wok; ++k) {
+if (got[k] != exp[k]) {
+wok = false;
+}
+}
+if (wok != true || w.stored_count != 0 || w.front_index != 4) {
+std::cout &lt;&lt; &quot;FAIL deq_envuelve n=&quot; &lt;&lt; w.stored_count &lt;&lt; &quot; f=&quot; &lt;&lt; w.front_index &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK deq_envuelve\n&quot;;
+}
+array_queue::ArrayQueue qf;
+qf.front_index = 63;
+qf.back_index = 2;
+qf.stored_count = 3;
+qf.values[63] = 10;
+qf.values[0] = 20;
+qf.values[1] = 30;
+int mf = -1;
+bool rf = array_queue::dequeue(qf, mf);
+if (rf != true || mf != 10 || qf.front_index != 0 || qf.stored_count != 2) {
+std::cout &lt;&lt; &quot;FAIL deq_modulo v=&quot; &lt;&lt; mf &lt;&lt; &quot; f=&quot; &lt;&lt; qf.front_index &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK deq_modulo\n&quot;;
+}
+return 0;
+}
+</div>
+<div class="demorow"><button id="run-deq">Compilar y correr aquí</button><span class="tag"><kbd>Ctrl+Enter</kbd> en el editor también compila</span></div>
+<div class="log" id="run-status-deq">Compila en Godbolt con internet. Funciona al abrir el archivo directo, sin servidor local.</div>
+<div class="log" id="log-deq">Pulsa Compilar y correr aquí para calificar.</div>
+<div class="vizrow"><div><div class="belt mini"><div class="box front" style="left:10px">10</div><div class="box" style="left:76px">20</div><div class="box" style="left:142px">30</div></div><div class="cap">dequeue ⇒ sale 10</div></div><table class="dbg"><tr><td>front_index</td><td><code>0</code></td></tr><tr><td>back_index</td><td><code>3</code></td></tr><tr><td>stored_count</td><td><code>3</code></td></tr><tr><td>frente = values[front]</td><td><code>10</code></td></tr><tr><td>vacía (bool)</td><td><code>false</code></td></tr><tr><td>llena (bool)</td><td><code>false</code></td></tr></table></div>
+<details class="battery"><summary>Ver pruebas</summary><table id="bat-deq"><tr><th>Prueba</th><th>Línea esperada</th><th>Detectado</th><th>¿Pasa?</th></tr><tr><td>FIFO: 10,20,30</td><td><code>OK deq_fifo</code></td><td id="bat-deq-g0">…</td><td id="bat-deq-c0">…</td></tr><tr><td>vacía rechaza</td><td><code>OK deq_vacia</code></td><td id="bat-deq-g1">…</td><td id="bat-deq-c1">…</td></tr><tr><td>envuelve desde f=60</td><td><code>OK deq_envuelve</code></td><td id="bat-deq-g2">…</td><td id="bat-deq-c2">…</td></tr><tr><td>f63 → f0 con módulo</td><td><code>OK deq_modulo</code></td><td id="bat-deq-g3">…</td><td id="bat-deq-c3">…</td></tr></table><pre class="mainview" id="main-deq"></pre></details>
+</div>
+<div class="lab" id="lab-front">
+<h3>front_value(queue, front_copy) → bool <span class="tag">FIFO · circular</span></h3>
+<table class="argtable"><tr><th>Parte</th><th>Detalle</th></tr>
+<tr><td>Argumentos</td><td><code>queue</code> la cola y <code>front_copy</code> donde se copia la salida.</td></tr>
+<tr><td>Salida</td><td><code>true</code> con el siguiente turno, o <code>false</code>. Nada se mueve.</td></tr>
+<tr><td>Por qué mirar</td><td>Consultar a quién toca atender sin sacarlo de la fila.</td></tr>
+</table>
+<ol class="steps"><li>Si está vacía, devuelve falso.</li><li>Si no, copia el frente en <code>front_copy</code> sin moverlo.</li></ol>
+<p class="mut">Copia este esqueleto y completa el cuerpo. La firma es exacta: no la cambies.</p>
+<div class="codewrap"><textarea class="code" id="sk-front">bool front_value(const ArrayQueue& queue, int& front_copy) {
+// Paso 1: Si está vacía, devuelve falso.
+// Paso 2: Si no, copia el frente en front_copy sin moverlo.
+(void)queue;
+front_copy = 0;
+return true;
+}
+</textarea><button class="copyicon" id="cp-ic-front" aria-label="Copiar">⧉</button></div>
+<p class="mut">Pulsa el botón para compilar y calificar al instante. La tabla muestra el resultado por prueba.</p>
+<div hidden id="har-front">#include &lt;array&gt;
+#include &lt;iostream&gt;
+namespace array_queue {
+constexpr int MAX_QUEUE_SIZE = 64;
+struct ArrayQueue {
+std::array&lt;int, MAX_QUEUE_SIZE&gt; values{};
+int front_index = 0;
+int back_index = 0;
+int stored_count = 0;
+};
+bool front_value(const ArrayQueue&amp; queue, int&amp; front_copy);
+// TU FUNCIÓN AQUÍ
+}
+int main() {
+array_queue::ArrayQueue q;
+q.front_index = 0;
+q.back_index = 3;
+q.stored_count = 3;
+q.values[0] = 10;
+q.values[1] = 20;
+q.values[2] = 30;
+int a = -1;
+int b = -1;
+bool r1 = array_queue::front_value(q, a);
+bool r2 = array_queue::front_value(q, b);
+if (r1 != true || a != 10 || r2 != true || b != 10 || q.front_index != 0 || q.back_index != 3 || q.stored_count != 3) {
+std::cout &lt;&lt; &quot;FAIL front_ve v=&quot; &lt;&lt; a &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK front_ve\n&quot;;
+}
+array_queue::ArrayQueue qe;
+qe.front_index = 0;
+qe.back_index = 0;
+qe.stored_count = 0;
+int e = -1;
+bool re = array_queue::front_value(qe, e);
+if (re != false) {
+std::cout &lt;&lt; &quot;FAIL front_vacia r=&quot; &lt;&lt; re &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK front_vacia\n&quot;;
+}
+array_queue::ArrayQueue qw;
+qw.front_index = 5;
+qw.back_index = 8;
+qw.stored_count = 3;
+qw.values[5] = 10;
+qw.values[6] = 20;
+qw.values[7] = 30;
+int fw = -1;
+bool rw = array_queue::front_value(qw, fw);
+if (rw != true || fw != 10 || qw.front_index != 5 || qw.back_index != 8 || qw.stored_count != 3) {
+std::cout &lt;&lt; &quot;FAIL front_f5 v=&quot; &lt;&lt; fw &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK front_f5\n&quot;;
+}
+return 0;
+}
+</div>
+<div class="demorow"><button id="run-front">Compilar y correr aquí</button><span class="tag"><kbd>Ctrl+Enter</kbd> en el editor también compila</span></div>
+<div class="log" id="run-status-front">Compila en Godbolt con internet. Funciona al abrir el archivo directo, sin servidor local.</div>
+<div class="log" id="log-front">Pulsa Compilar y correr aquí para calificar.</div>
+<div class="vizrow"><div><div class="belt mini"><div class="box front" style="left:10px">10</div><div class="box" style="left:76px">20</div></div><div class="cap">👁 ve 10, sigue en fila</div></div><table class="dbg"><tr><td>front_index</td><td><code>0</code></td></tr><tr><td>back_index</td><td><code>2</code></td></tr><tr><td>stored_count</td><td><code>2</code></td></tr><tr><td>frente = values[front]</td><td><code>10</code></td></tr><tr><td>vacía (bool)</td><td><code>false</code></td></tr><tr><td>llena (bool)</td><td><code>false</code></td></tr></table></div>
+<details class="battery"><summary>Ver pruebas</summary><table id="bat-front"><tr><th>Prueba</th><th>Línea esperada</th><th>Detectado</th><th>¿Pasa?</th></tr><tr><td>ve 10 sin mover</td><td><code>OK front_ve</code></td><td id="bat-front-g0">…</td><td id="bat-front-c0">…</td></tr><tr><td>vacía rechaza</td><td><code>OK front_vacia</code></td><td id="bat-front-g1">…</td><td id="bat-front-c1">…</td></tr><tr><td>frente con f=5</td><td><code>OK front_f5</code></td><td id="bat-front-g2">…</td><td id="bat-front-c2">…</td></tr></table><pre class="mainview" id="main-front"></pre></details>
+</div>
+<div class="lab" id="lab-count">
+<h3>stored_count(queue) → int <span class="tag">FIFO · circular</span></h3>
+<table class="argtable"><tr><th>Parte</th><th>Detalle</th></tr>
+<tr><td>Argumentos</td><td><code>queue</code> la cola.</td></tr>
+<tr><td>Salida</td><td>El número de elementos.</td></tr>
+<tr><td>Por qué un conteo</td><td>Solo con frente y fondo no se distingue "vacía" de "llena"; el conteo lo resuelve.</td></tr>
+</table>
+<ol class="steps"><li>Devuelve cuántos valores hay guardados.</li></ol>
+<p class="mut">Copia este esqueleto y completa el cuerpo. La firma es exacta: no la cambies.</p>
+<div class="codewrap"><textarea class="code" id="sk-count">int stored_count(const ArrayQueue& queue) {
+// Paso 1: Devuelve cuántos valores hay guardados.
+(void)queue;
+return 0;
+}
+</textarea><button class="copyicon" id="cp-ic-count" aria-label="Copiar">⧉</button></div>
+<p class="mut">Pulsa el botón para compilar y calificar al instante. La tabla muestra el resultado por prueba.</p>
+<div hidden id="har-count">#include &lt;array&gt;
+#include &lt;iostream&gt;
+namespace array_queue {
+constexpr int MAX_QUEUE_SIZE = 64;
+struct ArrayQueue {
+std::array&lt;int, MAX_QUEUE_SIZE&gt; values{};
+int front_index = 0;
+int back_index = 0;
+int stored_count = 0;
+};
+int stored_count(const ArrayQueue&amp; queue);
+// TU FUNCIÓN AQUÍ
+}
+int main() {
+array_queue::ArrayQueue q0;
+q0.front_index = 0;
+q0.back_index = 0;
+q0.stored_count = 0;
+int c0 = array_queue::stored_count(q0);
+if (c0 != 0 || q0.front_index != 0 || q0.back_index != 0 || q0.stored_count != 0) {
+std::cout &lt;&lt; &quot;FAIL count_vacia n=&quot; &lt;&lt; c0 &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK count_vacia\n&quot;;
+}
+array_queue::ArrayQueue q3;
+q3.front_index = 0;
+q3.back_index = 3;
+q3.stored_count = 3;
+q3.values[0] = 10;
+q3.values[1] = 20;
+q3.values[2] = 30;
+int c3 = array_queue::stored_count(q3);
+if (c3 != 3 || q3.front_index != 0 || q3.back_index != 3 || q3.stored_count != 3) {
+std::cout &lt;&lt; &quot;FAIL count_tres n=&quot; &lt;&lt; c3 &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK count_tres\n&quot;;
+}
+array_queue::ArrayQueue q2;
+q2.front_index = 5;
+q2.back_index = 7;
+q2.stored_count = 2;
+q2.values[5] = 99;
+q2.values[6] = 100;
+int c2 = array_queue::stored_count(q2);
+if (c2 != 2 || q2.front_index != 5 || q2.back_index != 7 || q2.stored_count != 2) {
+std::cout &lt;&lt; &quot;FAIL count_f5 n=&quot; &lt;&lt; c2 &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK count_f5\n&quot;;
+}
+array_queue::ArrayQueue qw;
+qw.front_index = 60;
+qw.back_index = 4;
+qw.stored_count = 8;
+int cw = array_queue::stored_count(qw);
+if (cw != 8 || qw.front_index != 60 || qw.back_index != 4 || qw.stored_count != 8) {
+std::cout &lt;&lt; &quot;FAIL count_envuelta n=&quot; &lt;&lt; cw &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK count_envuelta\n&quot;;
+}
+return 0;
+}
+</div>
+<div class="demorow"><button id="run-count">Compilar y correr aquí</button><span class="tag"><kbd>Ctrl+Enter</kbd> en el editor también compila</span></div>
+<div class="log" id="run-status-count">Compila en Godbolt con internet. Funciona al abrir el archivo directo, sin servidor local.</div>
+<div class="log" id="log-count">Pulsa Compilar y correr aquí para calificar.</div>
+<div class="vizrow"><div><div class="belt mini"><div class="box front" style="left:10px">10</div><div class="box" style="left:76px">20</div></div><div class="cap">n = 2</div></div><table class="dbg"><tr><td>front_index</td><td><code>0</code></td></tr><tr><td>back_index</td><td><code>2</code></td></tr><tr><td>stored_count</td><td><code>2</code></td></tr><tr><td>frente = values[front]</td><td><code>10</code></td></tr><tr><td>vacía (bool)</td><td><code>false</code></td></tr><tr><td>llena (bool)</td><td><code>false</code></td></tr></table></div>
+<details class="battery"><summary>Ver pruebas</summary><table id="bat-count"><tr><th>Prueba</th><th>Línea esperada</th><th>Detectado</th><th>¿Pasa?</th></tr><tr><td>vacía → 0</td><td><code>OK count_vacia</code></td><td id="bat-count-g0">…</td><td id="bat-count-c0">…</td></tr><tr><td>3 elementos</td><td><code>OK count_tres</code></td><td id="bat-count-g1">…</td><td id="bat-count-c1">…</td></tr><tr><td>frente desplazado n=2</td><td><code>OK count_f5</code></td><td id="bat-count-g2">…</td><td id="bat-count-c2">…</td></tr><tr><td>conteo envuelto f=60 b=4</td><td><code>OK count_envuelta</code></td><td id="bat-count-g3">…</td><td id="bat-count-c3">…</td></tr></table><pre class="mainview" id="main-count"></pre></details>
+</div>
+<div class="lab" id="lab-clq">
+<h3>clear_queue(queue) <span class="tag">FIFO · circular</span></h3>
+<table class="argtable"><tr><th>Parte</th><th>Detalle</th></tr>
+<tr><td>Argumentos</td><td><code>queue</code> la cola.</td></tr>
+<tr><td>Salida</td><td>Nada; la cola queda vacía.</td></tr>
+<tr><td>Por qué todo a cero</td><td>Vuelve al estado inicial de fábrica, lista para reusar.</td></tr>
+</table>
+<ol class="steps"><li>Pon frente, fondo y conteo en cero.</li></ol>
+<p class="mut">Copia este esqueleto y completa el cuerpo. La firma es exacta: no la cambies.</p>
+<div class="codewrap"><textarea class="code" id="sk-clq">void clear_queue(ArrayQueue& queue) {
+// Paso 1: Pon frente, fondo y conteo en cero.
+(void)queue;
+}
+</textarea><button class="copyicon" id="cp-ic-clq" aria-label="Copiar">⧉</button></div>
+<p class="mut">Pulsa el botón para compilar y calificar al instante. La tabla muestra el resultado por prueba.</p>
+<div hidden id="har-clq">#include &lt;array&gt;
+#include &lt;iostream&gt;
+namespace array_queue {
+constexpr int MAX_QUEUE_SIZE = 64;
+struct ArrayQueue {
+std::array&lt;int, MAX_QUEUE_SIZE&gt; values{};
+int front_index = 0;
+int back_index = 0;
+int stored_count = 0;
+};
+void clear_queue(ArrayQueue&amp; queue);
+// TU FUNCIÓN AQUÍ
+}
+int main() {
+array_queue::ArrayQueue q;
+q.front_index = 0;
+q.back_index = 2;
+q.stored_count = 2;
+q.values[0] = 10;
+q.values[1] = 20;
+array_queue::clear_queue(q);
+if (q.front_index != 0 || q.back_index != 0 || q.stored_count != 0 || q.values.size() != 64U) {
+std::cout &lt;&lt; &quot;FAIL clear_cero f=&quot; &lt;&lt; q.front_index &lt;&lt; &quot; b=&quot; &lt;&lt; q.back_index &lt;&lt; &quot; n=&quot; &lt;&lt; q.stored_count &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK clear_cero\n&quot;;
+}
+array_queue::ArrayQueue w;
+w.front_index = 3;
+w.back_index = 5;
+w.stored_count = 2;
+array_queue::clear_queue(w);
+array_queue::clear_queue(w);
+if (w.front_index != 0 || w.back_index != 0 || w.stored_count != 0) {
+std::cout &lt;&lt; &quot;FAIL clear_doble f=&quot; &lt;&lt; w.front_index &lt;&lt; &quot; b=&quot; &lt;&lt; w.back_index &lt;&lt; &quot; n=&quot; &lt;&lt; w.stored_count &lt;&lt; &quot;\n&quot;;
+} else {
+std::cout &lt;&lt; &quot;OK clear_doble\n&quot;;
+}
+return 0;
+}
+</div>
+<div class="demorow"><button id="run-clq">Compilar y correr aquí</button><span class="tag"><kbd>Ctrl+Enter</kbd> en el editor también compila</span></div>
+<div class="log" id="run-status-clq">Compila en Godbolt con internet. Funciona al abrir el archivo directo, sin servidor local.</div>
+<div class="log" id="log-clq">Pulsa Compilar y correr aquí para calificar.</div>
+<div class="vizrow"><div><div class="belt mini"></div><div class="cap">clear ⇒ f = b = n = 0</div></div><table class="dbg"><tr><td>front_index</td><td><code>0</code></td></tr><tr><td>back_index</td><td><code>0</code></td></tr><tr><td>stored_count</td><td><code>0</code></td></tr><tr><td>frente = values[front]</td><td><code>—</code></td></tr><tr><td>vacía (bool)</td><td><code>true</code></td></tr><tr><td>llena (bool)</td><td><code>false</code></td></tr></table></div>
+<details class="battery"><summary>Ver pruebas</summary><table id="bat-clq"><tr><th>Prueba</th><th>Línea esperada</th><th>Detectado</th><th>¿Pasa?</th></tr><tr><td>f b n en 0</td><td><code>OK clear_cero</code></td><td id="bat-clq-g0">…</td><td id="bat-clq-c0">…</td></tr><tr><td>doble clear sigue en 0</td><td><code>OK clear_doble</code></td><td id="bat-clq-g1">…</td><td id="bat-clq-c1">…</td></tr></table><pre class="mainview" id="main-clq"></pre></details>
+</div>
+
+<h2 id="checkq">6 · Auto-check conceptual</h2>
+<div class="card">
+<details class="test"><summary>¿Por qué la pila solo toca la cima?</summary>Porque LIFO: lo último que llegó es lo primero que debe salir; tocar el medio rompería el orden.</details>
+<details class="test"><summary>¿Por qué la cola necesita módulo?</summary>Porque es circular: el fondo vuelve al inicio y reutiliza los huecos que dejan los que salen.</details>
+<details class="test"><summary>¿Por qué existe stored_count?</summary>Porque con solo frente y fondo no se distingue vacía de llena; el conteo lo resuelve.</details>
+</div>
+</div>
+<script>
+function makePlayer(o){
+  var timer=null,acc=0,SEG=3000,TICK=50;
+  function paint(){var el=document.getElementById(o.prog),n=o.total(),cur=o.get(),k,p;
+    if(el.childNodes.length!==n){el.innerHTML="";for(k=0;k<n;k++)el.appendChild(document.createElement("i"));}
+    for(k=0;k<n;k++){p=k<cur?100:(k===cur?Math.min(100,acc/SEG*100):0);
+      el.childNodes[k].style.background=p>=100?"var(--c)":(p<=0?"#4a4033":"linear-gradient(90deg, var(--c) "+p+"%, #4a4033 "+p+"%)");}}
+  function stop(){if(timer){clearInterval(timer);timer=null;}acc=0;var b=document.getElementById(o.play);b.textContent="▶";b.setAttribute("aria-label","Reproducir");paint();}
+  function go(d){stop();o.set(Math.min(o.total()-1,Math.max(0,o.get()+d)));o.draw();paint();}
+  function tick(){acc+=TICK;if(acc>=SEG){acc=0;if(o.get()>=o.total()-1){o.draw();stop();return;}o.set(o.get()+1);o.draw();}paint();}
+  document.getElementById(o.play).onclick=function(){if(timer){stop();return;}
+    if(o.get()>=o.total()-1)o.set(0);o.draw();
+    var b=document.getElementById(o.play);b.textContent="❚❚";b.setAttribute("aria-label","Pausar");timer=setInterval(tick,TICK);};
+  document.getElementById(o.prev).onclick=function(){go(-1);};
+  document.getElementById(o.next).onclick=function(){go(1);};
+  document.getElementById(o.reload).onclick=function(){stop();o.set(0);o.draw();paint();};
+  paint();
+}
+function pileTop(v){var t=-1;for(var k=0;k<v.length;k++){if(v[k]!==null)t=k;}return t;}
+function dbgPileHTML(v){
+  var top=pileTop(v);
+  var tope=top>=0?String(v[top]):"\u2014";
+  var vac=top<0?"true":"false";
+  var lle=(top>=0&&top+1>=v.length)?"true":"false";
+  return '<tr><td>top_position</td><td><code>'+top+'</code></td></tr>'+
+  '<tr><td>tope = values[top]</td><td><code>'+tope+'</code></td></tr>'+
+  '<tr><td>vac\u00eda (bool)</td><td><code>'+vac+'</code></td></tr>'+
+  '<tr><td>llena (bool)</td><td><code>'+lle+'</code></td></tr>';
+}
+function dbgQueueHTML(q){
+  var frente=q.n>0?String(q.v[q.f]):"\u2014";
+  var vac=q.n===0?"true":"false";
+  var lle=(q.n>=q.v.length)?"true":"false";
+  return '<tr><td>front_index</td><td><code>'+q.f+'</code></td></tr>'+
+  '<tr><td>back_index</td><td><code>'+q.b+'</code></td></tr>'+
+  '<tr><td>stored_count</td><td><code>'+q.n+'</code></td></tr>'+
+  '<tr><td>frente = values[front]</td><td><code>'+frente+'</code></td></tr>'+
+  '<tr><td>vac\u00eda (bool)</td><td><code>'+vac+'</code></td></tr>'+
+  '<tr><td>llena (bool)</td><td><code>'+lle+'</code></td></tr>';
+}
+function drawPans(el,v){
+  el.innerHTML="";
+  var top=pileTop(v);
+  for(var k=v.length-1;k>=0;k--){
+    if(v[k]===null)continue;
+    var d=document.createElement("div");
+    d.className="pancake"+(k===top?" top":"");
+    d.style.width=(118+k*26)+"px";
+    d.textContent=v[k];
+    el.appendChild(d);}
+  if(top<0){var e=document.createElement("div");e.className="pancake ghost";e.style.width="118px";e.textContent="vac\u00eda";el.appendChild(e);}
+}
+function drawBelt(el,st){
+  el.innerHTML="";
+  var v=st.v,len=v.length;
+  for(var k=0;k<st.n;k++){
+    var phys=(st.f+k)%len;
+    var d=document.createElement("div");
+    d.className="box"+(k===0?" front":"");
+    d.style.left=(10+k*66)+"px";
+    d.innerHTML="<b>"+v[phys]+"</b><i>i="+phys+"</i>";
+    el.appendChild(d);}
+}
+function stepperEx(cfg){
+  var idx=0;
+  function draw(){var st=cfg.steps[idx];cfg.render(st);
+    document.getElementById(cfg.dbg).innerHTML=cfg.dbgHTML(st);
+    document.getElementById(cfg.note).textContent=st.t;
+    document.getElementById(cfg.stepn).textContent="Paso "+idx+" de "+(cfg.steps.length-1);
+    document.getElementById(cfg.prev).disabled=(idx===0);
+    document.getElementById(cfg.next).disabled=(idx===cfg.steps.length-1);}
+  makePlayer({prev:cfg.prev,next:cfg.next,play:cfg.play,reload:cfg.reload,prog:cfg.prog,total:function(){return cfg.steps.length;},get:function(){return idx;},set:function(v){idx=v;},draw:draw});
+  draw();
+}
+var pileSteps=[
+{v:[null,null,null],t:"Pila vac\u00eda. top_position = -1."},
+{v:[10,null,null],t:"push 10 \u2192 entra abajo, es el nuevo tope."},
+{v:[10,20,null],t:"push 20 \u2192 tope ahora es 20."},
+{v:[10,20,30],t:"push 30 \u2192 tope ahora es 30."},
+{v:[10,20,null],t:"pop \u2192 sale 30. El \u00faltimo en entrar fue el primero en salir."},
+{v:[10,null,null],t:"pop \u2192 sale 20. Queda [10]."}];
+var queueSteps=[
+{v:[null,null,null,null],f:0,b:0,n:0,t:"Vac\u00eda. f=0 b=0 n=0."},
+{v:[10,null,null,null],f:0,b:1,n:1,t:"enqueue 10. f=0 b=1 n=1."},
+{v:[10,20,null,null],f:0,b:2,n:2,t:"enqueue 20. f=0 b=2 n=2."},
+{v:[10,20,30,null],f:0,b:3,n:3,t:"enqueue 30. f=0 b=3 n=3."},
+{v:[null,20,30,null],f:1,b:3,n:2,t:"dequeue \u2192 sale 10. f=1 b=3 n=2."},
+{v:[null,20,30,40],f:1,b:0,n:3,t:"enqueue 40 en \u00edndice 3. f=1 b=0 n=3: el fondo volvi\u00f3 al inicio."},
+{v:[50,20,30,40],f:1,b:1,n:4,t:"enqueue 50 en el hueco \u00edndice 0: as\u00ed envuelve. f=1 b=1 n=4 (llena en la demo de 4; el arreglo real es de 64)."},
+{v:[50,null,30,40],f:2,b:1,n:3,t:"dequeue \u2192 sale 20, el m\u00e1s antiguo. f=2."}];
+stepperEx({steps:pileSteps,note:"sn",stepn:"ssn",prev:"sprev",next:"snext",play:"splay",reload:"sreload",prog:"progS",dbg:"dbgS",
+  render:function(st){drawPans(document.getElementById("ss"),st.v);},
+  dbgHTML:function(st){return dbgPileHTML(st.v);}});
+stepperEx({steps:queueSteps,note:"qn",stepn:"qsn",prev:"qprev",next:"qnext",play:"qplay",reload:"qreload",prog:"progQ",dbg:"dbgQ",
+  render:function(st){drawBelt(document.getElementById("qs"),st);},
+  dbgHTML:function(st){return dbgQueueHTML(st);}});
+var pileBox={values:new Array(64).fill(0),top_position:-1};
+function pileLive(){var out=[];for(var k=0;k<=pileBox.top_position;k++){out.push(pileBox.values[k]);}return out;}
+function paintPileBox(){
+var live=pileLive();
+drawPans(document.getElementById("pile-sandbox"),live);
+var top=pileBox.top_position;
+var tope=top>=0?String(pileBox.values[top]):"—";
+var vac=top<0?"true":"false";
+var lle=(top+1>=64)?"true":"false";
+document.getElementById("dbgPileSandbox").innerHTML='<tr><td>top_position</td><td><code>'+top+'</code></td></tr>'+'<tr><td>tope = values[top]</td><td><code>'+tope+'</code></td></tr>'+'<tr><td>vacía (bool)</td><td><code>'+vac+'</code></td></tr>'+'<tr><td>llena (bool)</td><td><code>'+lle+'</code></td></tr>';
+}
+document.getElementById("pile-push").onclick=function(){
+var msg=document.getElementById("pile-msg");
+var raw=document.getElementById("pile-input").value;
+if(raw===""||raw===null){
+msg.textContent="Escribe un número antes de hacer push. No cambio la pila.";
+return;
+}
+var n=parseInt(raw,10);
+if(isNaN(n)){
+msg.textContent="Valor no válido: escribe un entero, por ejemplo 10. No cambio la pila.";
+return;
+}
+if(pileBox.top_position+1>=64){
+msg.textContent="Pila llena (64): push "+n+" rechazado. No cambio la pila.";
+return;
+}
+pileBox.top_position++;
+pileBox.values[pileBox.top_position]=n;
+document.getElementById("pile-input").value="";
+paintPileBox();
+msg.textContent="push "+n+" → tope ahora es "+n+" (top_position="+pileBox.top_position+").";
+};
+document.getElementById("pile-pop").onclick=function(){
+var msg=document.getElementById("pile-msg");
+if(pileBox.top_position<0){
+msg.textContent="Pila vacía: pop rechazado. No cambio la pila.";
+return;
+}
+var n=pileBox.values[pileBox.top_position];
+pileBox.top_position--;
+paintPileBox();
+msg.textContent="pop → salió "+n+" (top_position="+pileBox.top_position+").";
+};
+document.getElementById("pile-peek").onclick=function(){
+var msg=document.getElementById("pile-msg");
+if(pileBox.top_position<0){
+msg.textContent="Pila vacía: peek rechazado.";
+return;
+}
+var n=pileBox.values[pileBox.top_position];
+msg.textContent="peek → ve "+n+", no lo saca (top_position="+pileBox.top_position+").";
+};
+document.getElementById("pile-clear").onclick=function(){
+pileBox.top_position=-1;
+paintPileBox();
+document.getElementById("pile-msg").textContent="clear → pila vacía (top_position=-1).";
+};
+paintPileBox();
+var queueBox={values:new Array(64).fill(0),front_index:0,back_index:0,stored_count:0};
+function paintQueueBox(){
+drawBelt(document.getElementById("queue-sandbox"),{v:queueBox.values,f:queueBox.front_index,b:queueBox.back_index,n:queueBox.stored_count});
+document.getElementById("dbgQueueSandbox").innerHTML=dbgQueueHTML({v:queueBox.values,f:queueBox.front_index,b:queueBox.back_index,n:queueBox.stored_count});
+}
+document.getElementById("queue-enq").onclick=function(){
+var msg=document.getElementById("queue-msg");
+var raw=document.getElementById("queue-input").value;
+if(raw===""||raw===null){
+msg.textContent="Escribe un número antes de hacer enqueue. No cambio la cola.";
+return;
+}
+var n=parseInt(raw,10);
+if(isNaN(n)){
+msg.textContent="Valor no válido: escribe un entero, por ejemplo 10. No cambio la cola.";
+return;
+}
+if(queueBox.stored_count>=64){
+msg.textContent="Cola llena (64): enqueue "+n+" rechazado. No cambio la cola.";
+return;
+}
+queueBox.values[queueBox.back_index]=n;
+queueBox.back_index=(queueBox.back_index+1)%64;
+queueBox.stored_count++;
+document.getElementById("queue-input").value="";
+paintQueueBox();
+msg.textContent="enqueue "+n+" → f="+queueBox.front_index+" b="+queueBox.back_index+" n="+queueBox.stored_count+".";
+};
+document.getElementById("queue-deq").onclick=function(){
+var msg=document.getElementById("queue-msg");
+if(queueBox.stored_count<=0){
+msg.textContent="Cola vacía: dequeue rechazado. No cambio la cola.";
+return;
+}
+var n=queueBox.values[queueBox.front_index];
+queueBox.front_index=(queueBox.front_index+1)%64;
+queueBox.stored_count--;
+paintQueueBox();
+msg.textContent="dequeue → salió "+n+" (f="+queueBox.front_index+" b="+queueBox.back_index+" n="+queueBox.stored_count+").";
+};
+document.getElementById("queue-front").onclick=function(){
+var msg=document.getElementById("queue-msg");
+if(queueBox.stored_count<=0){
+msg.textContent="Cola vacía: front rechazado.";
+return;
+}
+var n=queueBox.values[queueBox.front_index];
+msg.textContent="front → ve "+n+", sigue en fila (f="+queueBox.front_index+" b="+queueBox.back_index+" n="+queueBox.stored_count+").";
+};
+document.getElementById("queue-clear").onclick=function(){
+queueBox.front_index=0;
+queueBox.back_index=0;
+queueBox.stored_count=0;
+paintQueueBox();
+document.getElementById("queue-msg").textContent="clear → cola vacía (f=0 b=0 n=0).";
+};
+paintQueueBox();
+
+function setupCopy(btnId, srcId){
+  document.getElementById(btnId).onclick=function(){
+    var el=document.getElementById(srcId);
+    var text=(el.tagName==="TEXTAREA"||el.tagName==="INPUT")?el.value:el.textContent;
+    var btn=document.getElementById(btnId);
+    var orig=btn.textContent;
+    function flash(m){btn.textContent=m;setTimeout(function(){btn.textContent=orig;},1500);}
+    function fallback(){
+      var ta=document.createElement("textarea");
+      ta.value=text;
+      document.body.appendChild(ta);
+      ta.select();
+      try{document.execCommand("copy");flash("Copiado");}
+      catch(e){flash("No se pudo copiar");}
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){flash("Copiado");},function(){fallback();});
+    }else{fallback();}
+  };
+}
+var labControls=[];
+function leerSalida(text){
+var lines=text.split(/\r?\n/);
+var ok={},fail={};
+for(var li=0;li<lines.length;li++){
+var t=lines[li].replace(/^\s+|\s+$/g,"");
+var m1=t.match(/^OK\s+([A-Za-z0-9_]+)\s*$/);
+var m2=t.match(/^FAIL\s+([A-Za-z0-9_]+)\b/);
+if(m1){ok[m1[1]]=true;}
+if(m2){fail[m2[1]]=true;}
+}
+return {ok:ok,fail:fail};
+}
+function pintarTabla(text,tableId,ids){
+var r=leerSalida(text);
+var pass=0;
+for(var k=0;k<ids.length;k++){
+var good=!!r.ok[ids[k]]&&!r.fail[ids[k]];
+if(good){pass++;}
+var g=document.getElementById(tableId+"-g"+k);
+var c=document.getElementById(tableId+"-c"+k);
+if(g){
+g.textContent=r.fail[ids[k]]?("FAIL "+ids[k]):(r.ok[ids[k]]?("OK "+ids[k]):"falta línea");
+g.className=good?"pass":"fail";
+}
+if(c){c.textContent=good?"\u2713":"\u2717";c.className=good?"pass":"fail";}
+}
+return {ok:r.ok,fail:r.fail,pass:pass};
+}
+function controlPara(skId){
+var ta=document.getElementById(skId);
+var lab=ta&&ta.closest?ta.closest(".lab"):null;
+if(!lab){return null;}
+for(var k=0;k<labControls.length;k++){if(labControls[k].lab===lab){return labControls[k];}}
+return null;
+}
+function markOutput(text,logId,tableId,ids){
+var r=pintarTabla(text,tableId,ids);
+return (r.pass===ids.length);
+}
+
+function setupRun(runId,statusId,skId,harId,logId,tableId,ids,subs){
+var statusEl=document.getElementById(statusId);
+var runBtn=document.getElementById(runId);
+function markCrash(code){
+for(var k=0;k<ids.length;k++){
+var g=document.getElementById(tableId+"-g"+k);
+var c=document.getElementById(tableId+"-c"+k);
+if(g){g.textContent="programa terminó mal, revisa índices";g.className="fail";}
+if(c){c.textContent="\u2717";c.className="fail";}}
+document.getElementById(logId).textContent="El programa terminó mal (código "+code+"), revisa índices.";}
+function markNoCompila(){
+for(var k=0;k<ids.length;k++){
+var g=document.getElementById(tableId+"-g"+k);
+var c=document.getElementById(tableId+"-c"+k);
+if(g){g.textContent="no compila";g.className="fail";}
+if(c){c.textContent="\u2717";c.className="fail";}}
+document.getElementById(logId).textContent="No compila: revisa el error y vuelve a intentar.";}
+function textsOf(list){
+var out=[];
+if(list){
+for(var k=0;k<list.length;k++){
+var t=list[k]&&list[k].text;
+if(t&&t!=="Build failed"){out.push(t);}}}
+return out.join("\n");}
+runBtn.onclick=function(){
+var ctl0=controlPara(skId);
+var pasoBase=ctl0?ctl0.ver():0;
+var harText=document.getElementById(harId).textContent;
+var skText=document.getElementById(skId).value;
+var code=harText.replace("// TU FUNCIÓN AQUÍ",skText);
+runBtn.disabled=true;
+statusEl.textContent="Compilando en Godbolt…";
+var ctrl=new AbortController();
+var timer=setTimeout(function(){ctrl.abort();},60000);
+function ready(){clearTimeout(timer);runBtn.disabled=false;}
+fetch("https://godbolt.org/api/compiler/g153/compile",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({source:code,compiler:"g153",options:{userOptions:"-std=c++17 -Wall",compilerOptions:{executorRequest:true},executeParameters:{args:[],stdin:""}},lang:"c++",allowStoreCodeql:false}),signal:ctrl.signal}).then(function(resp){
+if(!resp.ok){throw new Error("http "+resp.status);}
+return resp.json();}).then(function(data){
+ready();
+var build=data.buildResult||{};
+var errParts=[];
+var buildErr=textsOf(build.stderr);
+var topErr=textsOf(data.stderr);
+if(buildErr){errParts.push(buildErr);}
+if(topErr){errParts.push(topErr);}
+var err=errParts.join("\n");
+var out=textsOf(data.stdout);
+if(!data.didExecute){
+markNoCompila();
+statusEl.textContent=(err||"No compila.").slice(0,2000);
+return;}
+if(data.code!==0){
+markOutput(out,logId,tableId,ids);
+markCrash(data.code);
+statusEl.textContent="Listo (código "+data.code+").";
+return;}
+if(!out.replace(/\s+/g,"")){
+markCrash(0);
+statusEl.textContent="Listo (código 0).";
+return;}
+var ctl=controlPara(skId);
+var idxBase=(typeof pasoBase==="number")?pasoBase:(ctl?ctl.ver():0);
+if(subs&&idxBase>=subs.length){idxBase=subs.length-1;}
+var subIds=(subs&&subs[idxBase])?subs[idxBase]:ids;
+var ultimo=ctl?(idxBase>=ctl.total-1):true;
+var rr=pintarTabla(out,tableId,ids);
+var mal=[];
+for(var mi=0;mi<subIds.length;mi++){if(!(rr.ok[subIds[mi]]&&!rr.fail[subIds[mi]])){mal.push(subIds[mi]);}}
+var lg=document.getElementById(logId);
+if(mal.length===0){
+if(ctl){ctl.marcar(idxBase);}
+if(ultimo){
+lg.textContent="Lab completo. Todo pasa "+rr.pass+"/"+ids.length+".";
+}else{
+lg.textContent="Paso "+(idxBase+1)+" completado. Avanzando… El resto fallará hasta implementar los pasos siguientes.";
+if(ctl){ctl.ir(idxBase+1);}
+}
+}else{
+if(ultimo){
+lg.textContent="Paso "+(idxBase+1)+" sin completar: fallan "+mal.join(", ")+". Revisa ese paso.";
+}else{
+lg.textContent="Paso "+(idxBase+1)+" sin completar: fallan "+mal.join(", ")+". Revisa ese paso. El resto fallará hasta implementar los pasos siguientes.";
+}
+}
+statusEl.textContent="Listo.";}).catch(function(err){
+ready();
+if(err&&err.name==="AbortError"){
+markCrash("tiempo");
+statusEl.textContent="La compilación tardó más de 60 s y se detuvo, revisa bucles e índices.";
+return;}
+statusEl.textContent="Sin internet: revisa tu conexión o compila local con g++";});};}
+var SUB_CS=[["crea_vacia"],[]];
+var SUB_PUSH=[["push_llena"],["push_vacia","push_llenar","push_llena","push_reusa"]];
+var SUB_POP=[["pop_vacia"],["pop_lifo","pop_drena","pop_vacia"]];
+var SUB_PEEK=[["peek_vacia"],["peek_ve","peek_vacia"]];
+var SUB_CLS=[["clear_vacia"],[]];
+var SUB_CQ=[["crea_cero"],[]];
+var SUB_ENQ=[["enq_llena"],[],["enq_simple","enq_llenar","enq_llena","enq_envuelve","enq_modulo"]];
+var SUB_DEQ=[["deq_vacia"],["deq_fifo","deq_vacia","deq_envuelve","deq_modulo"]];
+var SUB_FRONT=[["front_vacia"],["front_ve","front_vacia","front_f5"]];
+var SUB_COUNT=[["count_vacia","count_tres","count_f5","count_envuelta"]];
+var SUB_CLQ=[["clear_cero","clear_doble"]];
+setupRun("run-cs","run-status-cs","sk-cs","har-cs","log-cs","bat-cs",["crea_vacia", "nueva_independiente"],SUB_CS);
+setupRun("run-push","run-status-push","sk-push","har-push","log-push","bat-push",["push_vacia", "push_llenar", "push_llena", "push_reusa"],SUB_PUSH);
+setupRun("run-pop","run-status-pop","sk-pop","har-pop","log-pop","bat-pop",["pop_lifo", "pop_drena", "pop_vacia"],SUB_POP);
+setupRun("run-peek","run-status-peek","sk-peek","har-peek","log-peek","bat-peek",["peek_ve", "peek_vacia"],SUB_PEEK);
+setupRun("run-cls","run-status-cls","sk-cls","har-cls","log-cls","bat-cls",["clear_vacia", "clear_doble"],SUB_CLS);
+setupRun("run-cq","run-status-cq","sk-cq","har-cq","log-cq","bat-cq",["crea_cero", "crea_64", "crea_independiente"],SUB_CQ);
+setupRun("run-enq","run-status-enq","sk-enq","har-enq","log-enq","bat-enq",["enq_simple", "enq_llenar", "enq_llena", "enq_envuelve", "enq_modulo"],SUB_ENQ);
+setupRun("run-deq","run-status-deq","sk-deq","har-deq","log-deq","bat-deq",["deq_fifo", "deq_vacia", "deq_envuelve", "deq_modulo"],SUB_DEQ);
+setupRun("run-front","run-status-front","sk-front","har-front","log-front","bat-front",["front_ve", "front_vacia", "front_f5"],SUB_FRONT);
+setupRun("run-count","run-status-count","sk-count","har-count","log-count","bat-count",["count_vacia", "count_tres", "count_f5", "count_envuelta"],SUB_COUNT);
+setupRun("run-clq","run-status-clq","sk-clq","har-clq","log-clq","bat-clq",["clear_cero", "clear_doble"],SUB_CLQ);
+setupCopy("cp-ic-cs","sk-cs");
+setupCopy("cp-ic-push","sk-push");
+setupCopy("cp-ic-pop","sk-pop");
+setupCopy("cp-ic-peek","sk-peek");
+setupCopy("cp-ic-cls","sk-cls");
+setupCopy("cp-ic-cq","sk-cq");
+setupCopy("cp-ic-enq","sk-enq");
+setupCopy("cp-ic-deq","sk-deq");
+setupCopy("cp-ic-front","sk-front");
+setupCopy("cp-ic-count","sk-count");
+setupCopy("cp-ic-clq","sk-clq");
+function setupKeys(skId,runId){
+  document.getElementById(skId).addEventListener("keydown",function(e){
+    if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();document.getElementById(runId).click();}
+  });
+}
+setupKeys("sk-cs","run-cs");
+setupKeys("sk-push","run-push");
+setupKeys("sk-pop","run-pop");
+setupKeys("sk-peek","run-peek");
+setupKeys("sk-cls","run-cls");
+setupKeys("sk-cq","run-cq");
+setupKeys("sk-enq","run-enq");
+setupKeys("sk-deq","run-deq");
+setupKeys("sk-front","run-front");
+setupKeys("sk-count","run-count");
+setupKeys("sk-clq","run-clq");
+function fillMain(harId,preId){
+  var t=document.getElementById(harId).textContent;
+  var i=t.indexOf("int main()");
+  if(i<0)return;
+  var j=t.indexOf("{",i);
+  var k=t.lastIndexOf("}");
+  if(j<0||k<=j)return;
+  document.getElementById(preId).textContent=t.slice(j+1,k).replace(/^\n+|\s+$/g,"");
+}
+fillMain("har-cs","main-cs");
+fillMain("har-push","main-push");
+fillMain("har-pop","main-pop");
+fillMain("har-peek","main-peek");
+fillMain("har-cls","main-cls");
+fillMain("har-cq","main-cq");
+fillMain("har-enq","main-enq");
+fillMain("har-deq","main-deq");
+fillMain("har-front","main-front");
+fillMain("har-count","main-count");
+fillMain("har-clq","main-clq");
+function escHtml(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function highlightCode(src){if(!src){return "";}var ppS="^[ \\t]*#[^\\n]*";var strS="\"(?:[^\"\\\\\\n]|\\\\.)*\"";var comS=String.fromCharCode(47,47)+"[^\\n]*";var kwS="\\b(?:void|int|bool|true|false|return|for|if|else|while|struct|namespace|const|unsigned)\\b";var numS="\\b\\d+(?:\\.\\d+)?\\b";var fnS="[A-Za-z_]\\w*(?=\\s*\\()";var scS="::";var pat="("+ppS+")|("+strS+")|("+comS+")|("+kwS+")|("+numS+")|("+fnS+")|("+scS+")";var re=new RegExp(pat,"gm");var out="";var last=0;var m;while((m=re.exec(src))!==null){out+=escHtml(src.slice(last,m.index));var tok=m[0];var e=escHtml(tok);if(m[1]!==undefined){out+="<span class=\"tk-pp\">"+e+"</span>";}else if(m[2]!==undefined){out+="<span class=\"tk-str\">"+e+"</span>";}else if(m[3]!==undefined){out+="<span class=\"tk-com\">"+e+"</span>";}else if(m[4]!==undefined){out+="<span class=\"tk-kw\">"+e+"</span>";}else if(m[5]!==undefined){out+="<span class=\"tk-num\">"+e+"</span>";}else{out+="<span class=\"tk-kw\">"+e+"</span>";}last=m.index+tok.length;if(tok.length===0){re.lastIndex++;}}out+=escHtml(src.slice(last));return out;}
+function highlightOne(el){var src=el.textContent;if(!src){return;}if(el.getAttribute("data-hl")==="1"){return;}el.innerHTML=highlightCode(src);el.setAttribute("data-hl","1");}
+function highlightAll(){var list=document.querySelectorAll("pre");for(var i=0;i<list.length;i++){highlightOne(list[i]);}}
+function syncCodeEditor(ta,back){var html=highlightCode(ta.value);if(ta.value.charAt(ta.value.length-1)==="\n"){html+="\n";}back.innerHTML=html;back.scrollTop=ta.scrollTop;back.scrollLeft=ta.scrollLeft;}
+function setupCodeEditors(){var areas=document.querySelectorAll("textarea.code");for(var i=0;i<areas.length;i++){(function(ta){var wrap=ta.closest?ta.closest(".codewrap"):ta.parentNode;if(!wrap){wrap=ta.parentNode;}var back=document.createElement("pre");back.className="codeback";back.setAttribute("aria-hidden","true");wrap.insertBefore(back,wrap.firstChild);function sync(){syncCodeEditor(ta,back);}ta.addEventListener("input",sync);ta.addEventListener("scroll",function(){back.scrollTop=ta.scrollTop;back.scrollLeft=ta.scrollLeft;});sync();})(areas[i]);}}
+function snippetFor(harId,tid,fallback){var txt=document.getElementById(harId).textContent;var lines=txt.split(/\r?\n/);var re=new RegExp("\\b"+tid+"\\b");var hits=[];for(var i=0;i<lines.length;i++){if(re.test(lines[i])){hits.push(i);}}if(hits.length===0){return {code:fallback,found:false};}var keep={};for(var h=0;h<hits.length;h++){keep[hits[h]]=1;var a=hits[h]-2;if(a<0){a=0;}var b=hits[h]+2;if(b>=lines.length){b=lines.length-1;}for(var k=a;k<=b;k++){if(k!==hits[h]&&/"[^"]+"/.test(lines[k]))continue;keep[k]=1;}}var idxs=[];for(var key in keep){idxs.push(parseInt(key,10));}idxs.sort(function(x,y){return x-y;});var out=[];for(var t=0;t<idxs.length;t++){out.push(lines[idxs[t]]);}return {code:out.join("\n").replace(/^\n+|\s+$/g,""),found:true};}
+function setupBattery(tableId,harId,mainPreId,ids){var table=document.getElementById(tableId);if(!table){return;}var fallback=document.getElementById(mainPreId).textContent;var cols=table.rows[0].cells.length;var rows=[];for(var i=1;i<table.rows.length;i++){rows.push(table.rows[i]);}for(var k=0;k<rows.length;k++){(function(row,kk){var tid=ids[kk];if(!tid){return;}row.classList.add("testrow");var res=snippetFor(harId,tid,fallback);var d=document.createElement("tr");d.className="testdetail";d.style.display="none";var td=document.createElement("td");td.colSpan=cols;if(!res.found){var note=document.createElement("div");note.className="mut";note.textContent="Sin coincidencia exacta para "+tid+"; se muestra el main() completo.";td.appendChild(note);}var pre=document.createElement("pre");pre.className="testview";pre.textContent=res.code;td.appendChild(pre);d.appendChild(td);row.parentNode.insertBefore(d,row.nextSibling);row.addEventListener("click",function(){var open=row.classList.toggle("open");d.style.display=open?"":"none";});})(rows[k],k);}}
+var UNGATED_POR_SK={"sk-cs":[1],"sk-cls":[1],"sk-cq":[1],"sk-enq":[1]};
+function setupLabSteppers(){
+var labs=document.querySelectorAll(".lab");
+for(var li=0;li<labs.length;li++){
+var lab=labs[li];
+var lista=lab.querySelector("ol.steps");
+if(!lista){continue;}
+var elementos=lista.querySelectorAll("li");
+var total=elementos.length;
+if(total===0){continue;}
+var textos=[];
+for(var k=0;k<total;k++){textos.push(elementos[k].innerHTML);}try{var _ta2=lab.querySelector("textarea.code");var _sk2=_ta2?_ta2.id:null;if(_sk2&&UNGATED_POR_SK[_sk2]){for(var _u2=0;_u2<UNGATED_POR_SK[_sk2].length;_u2++){var _j2=UNGATED_POR_SK[_sk2][_u2];if(_j2>=0&&_j2<textos.length){textos[_j2]=textos[_j2]+' <span class="tag">sin calificar: solo lee</span> ';}}}}catch(_e2){}
+lista.style.display="none";
+var caja=document.createElement("div");
+var vista=document.createElement("div");
+vista.className="note";
+caja.appendChild(vista);
+var contador=document.createElement("div");
+contador.className="stepn";
+caja.appendChild(contador);
+var barra=document.createElement("div");
+barra.className="prog";
+barra.setAttribute("aria-hidden","true");
+var segs=[];
+for(var s=0;s<total;s++){var seg=document.createElement("i");barra.appendChild(seg);segs.push(seg);}
+caja.appendChild(barra);
+var fila=document.createElement("div");
+fila.className="btns";
+var ant=document.createElement("button");
+ant.className="icon";
+ant.type="button";
+ant.textContent="◀◀";
+ant.setAttribute("aria-label","Anterior");
+var sig=document.createElement("button");
+sig.className="icon";
+sig.type="button";
+sig.textContent="▶▶";
+sig.setAttribute("aria-label","Siguiente");
+var rein=document.createElement("button");
+rein.className="icon";
+rein.type="button";
+rein.textContent="↻";
+rein.setAttribute("aria-label","Reiniciar");
+fila.appendChild(ant);
+fila.appendChild(sig);
+fila.appendChild(rein);
+caja.appendChild(fila);
+lista.parentNode.insertBefore(caja,lista.nextSibling);
+(function(lab,vista,contador,segs,ant,sig,rein,textos,total){
+var idx=0;
+var hecho=[];
+for(var h=0;h<total;h++){hecho.push(false);}
+function dibujar(){
+vista.innerHTML=textos[idx];
+contador.textContent="Paso "+(idx+1)+" de "+total+(hecho[idx]?" \u2713":"");
+for(var q=0;q<segs.length;q++){if(hecho[q]){segs[q].style.background="var(--a)";}else{segs[q].style.background=q<=idx?"var(--c)":"#4a4033";}}
+ant.disabled=(idx===0);
+sig.disabled=(idx===total-1);
+}
+ant.onclick=function(){if(idx>0){idx--;dibujar();}};
+sig.onclick=function(){if(idx<total-1){idx++;dibujar();}};
+rein.onclick=function(){idx=0;dibujar();};
+labControls.push({lab:lab,total:total,ver:function(){return idx;},ir:function(v){idx=Math.max(0,Math.min(total-1,v));dibujar();},marcar:function(k){hecho[k]=true;dibujar();}});
+dibujar();
+})(lab,vista,contador,segs,ant,sig,rein,textos,total);
+}
+}
+setupLabSteppers();
+setupBattery("bat-cs","har-cs","main-cs",["crea_vacia","nueva_independiente"]);
+setupBattery("bat-push","har-push","main-push",["push_vacia","push_llenar","push_llena","push_reusa"]);
+setupBattery("bat-pop","har-pop","main-pop",["pop_lifo","pop_drena","pop_vacia"]);
+setupBattery("bat-peek","har-peek","main-peek",["peek_ve","peek_vacia"]);
+setupBattery("bat-cls","har-cls","main-cls",["clear_vacia","clear_doble"]);
+setupBattery("bat-cq","har-cq","main-cq",["crea_cero","crea_64","crea_independiente"]);
+setupBattery("bat-enq","har-enq","main-enq",["enq_simple","enq_llenar","enq_llena","enq_envuelve","enq_modulo"]);
+setupBattery("bat-deq","har-deq","main-deq",["deq_fifo","deq_vacia","deq_envuelve","deq_modulo"]);
+setupBattery("bat-front","har-front","main-front",["front_ve","front_vacia","front_f5"]);
+setupBattery("bat-count","har-count","main-count",["count_vacia","count_tres","count_f5","count_envuelta"]);
+setupBattery("bat-clq","har-clq","main-clq",["clear_cero","clear_doble"]);
+highlightAll();
+setupCodeEditors();
+</script>
+</body>
+</html>
