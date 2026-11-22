@@ -20,10 +20,10 @@ Rama tui sobre el minimo en espanol. 4 main.cpp (tema x almacenamiento),
 
 ## Tasks
 
-- T1 (S11): generalizar nucleos de lista a plantilla Nodo<Tipo> en pila-cola y burbuja. Ruta: inline. Commit:
-- T2 (S1-S4,S6-S8): burbuja/vista.h con Estudiante y validaciones; insertar_en/borrar_en/vaciar en nucleos de burbuja; 2 main.cpp; objetivos en Makefile. Ruta: inline. Commit:
-- T3 (S1-S2,S5-S6,S9-S10): pila-cola/vista.h con Pedido y Matricula/Historial; 2 main.cpp con pila y cola; objetivos en Makefile. Ruta: inline. Commit:
-- T4 (S12): verificacion final make + corridas con entrada simulada + ASCII + sin comentarios. Ruta: inline.
+- T1 (S11): generalizar nucleos de lista a plantilla Nodo<Tipo> en pila-cola y burbuja. Ruta: inline. Commit: a19e445
+- T2 (S1-S4,S6-S8): burbuja/vista.h con Estudiante y validaciones; insertar_en/borrar_en/vaciar en nucleos de burbuja; 2 main.cpp; objetivos en Makefile. Ruta: inline. Commit: da3241b
+- T3 (S1-S2,S5-S6,S9-S10): pila-cola/vista.h con Pedido y Matricula/Historial; 2 main.cpp con pila y cola; objetivos en Makefile. Ruta: inline. Commit: 87fab2c
+- T4 (S12): verificacion final make + corridas con entrada simulada + ASCII + sin comentarios. Ruta: inline. Commit: (este)
 
 ## Log
 
