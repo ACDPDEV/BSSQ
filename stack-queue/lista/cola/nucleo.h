@@ -1,12 +1,18 @@
 #pragma once
-namespace linked_queue {
-struct LinkedQueueNode {
-    int value = 0;
-    LinkedQueueNode* next_node = nullptr;
+
+namespace lista {
+namespace cola {
+
+struct Nodo {
+  int valor = 0;
+  Nodo* siguiente = nullptr;
 };
-struct LinkedQueue {
-    LinkedQueueNode* front_node = nullptr;
-    LinkedQueueNode* back_node = nullptr;
-    int stored_count = 0;
+
+struct Cola {
+  Nodo* frente = nullptr;
+  Nodo* fondo = nullptr;
+  int cantidad_guardada = 0;
 };
+
+}
 }

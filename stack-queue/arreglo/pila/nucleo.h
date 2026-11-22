@@ -1,9 +1,16 @@
 #pragma once
-#include <array>
-namespace array_stack {
-constexpr int MAX_STACK_SIZE = 64;
-struct ArrayStack {
-    std::array<int, MAX_STACK_SIZE> values{};
-    int top_position = -1;
+#include <cstddef>
+
+namespace arreglo {
+namespace pila {
+
+constexpr std::size_t TAMANO_MAXIMO = 64;
+
+template <typename Tipo>
+struct Pila {
+  Tipo valores[TAMANO_MAXIMO];
+  unsigned tamano = 0;
 };
+
+}
 }

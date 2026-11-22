@@ -1,11 +1,15 @@
 #pragma once
-namespace linked {
-struct LinkedNode {
-    int value = 0;
-    LinkedNode* next_node = nullptr;
+
+namespace lista {
+
+struct Nodo {
+  int valor = 0;
+  Nodo* siguiente = nullptr;
 };
-struct LinkedState {
-    LinkedNode* head_node = nullptr;
-    int value_count = 0;
+
+struct Lista {
+  Nodo* cabeza = nullptr;
+  int cantidad_valores = 0;
 };
+
 }

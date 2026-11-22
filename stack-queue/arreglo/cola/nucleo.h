@@ -1,11 +1,16 @@
 #pragma once
-#include <array>
-namespace array_queue {
-constexpr int MAX_QUEUE_SIZE = 64;
-struct ArrayQueue {
-    std::array<int, MAX_QUEUE_SIZE> values{};
-    int front_index = 0;
-    int back_index = 0;
-    int stored_count = 0;
+#include <cstddef>
+
+namespace arreglo {
+namespace cola {
+
+constexpr std::size_t TAMANO_MAXIMO = 64;
+
+template <typename Tipo>
+struct Cola {
+  Tipo valores[TAMANO_MAXIMO];
+  unsigned tamano = 0;
 };
+
+}
 }

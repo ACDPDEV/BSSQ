@@ -1,11 +1,17 @@
 #pragma once
-namespace linked_stack {
-struct LinkedStackNode {
-    int value = 0;
-    LinkedStackNode* next_node = nullptr;
+
+namespace lista {
+namespace pila {
+
+struct Nodo {
+  int valor = 0;
+  Nodo* siguiente = nullptr;
 };
-struct LinkedStack {
-    LinkedStackNode* top_node = nullptr;
-    int value_count = 0;
+
+struct Pila {
+  Nodo* cima = nullptr;
+  int cantidad_valores = 0;
 };
+
+}
 }

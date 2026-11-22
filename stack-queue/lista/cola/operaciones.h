@@ -1,14 +1,56 @@
 #pragma once
-#include "linked_queue_core.h"
+#include <new>
+#include "nucleo.h"
 
-namespace linked_queue {
+namespace lista {
+namespace cola {
 
-// Esqueleto: dominio sin lógica.
-LinkedQueue create_queue();
-bool enqueue(LinkedQueue& queue, int value);
-bool dequeue(LinkedQueue& queue, int& retrieved_value);
-bool front_value(const LinkedQueue& queue, int& front_copy);
-int stored_count(const LinkedQueue& queue);
-void clear_queue(LinkedQueue& queue);
+inline Cola crear_cola() { return Cola{}; }
 
-}  // namespace linked_queue
+inline bool encolar(Cola& cola, int valor) {
+  Nodo* nodo = new (std::nothrow) Nodo();
+  if (nodo == nullptr) return false;
+  nodo->valor = valor;
+  nodo->siguiente = nullptr;
+  if (cola.fondo == nullptr) {
+    cola.frente = nodo;
+    cola.fondo = nodo;
+  } else {
+    cola.fondo->siguiente = nodo;
+    cola.fondo = nodo;
+  }
+  ++cola.cantidad_guardada;
+  return true;
+}
+
+inline bool desencolar(Cola& cola, int& valor_recuperado) {
+  if (cola.frente == nullptr) return false;
+  valor_recuperado = cola.frente->valor;
+  Nodo* eliminado = cola.frente;
+  cola.frente = eliminado->siguiente;
+  if (cola.frente == nullptr) cola.fondo = nullptr;
+  delete eliminado;
+  --cola.cantidad_guardada;
+  return true;
+}
+
+inline bool ver_frente(const Cola& cola, int& copia_frente) {
+  if (cola.frente == nullptr) return false;
+  copia_frente = cola.frente->valor;
+  return true;
+}
+
+inline int cantidad_guardada(const Cola& cola) { return cola.cantidad_guardada; }
+
+inline void vaciar_cola(Cola& cola) {
+  while (cola.frente != nullptr) {
+    Nodo* eliminado = cola.frente;
+    cola.frente = eliminado->siguiente;
+    delete eliminado;
+  }
+  cola.fondo = nullptr;
+  cola.cantidad_guardada = 0;
+}
+
+}
+}

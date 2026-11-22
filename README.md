@@ -8,14 +8,11 @@ Esqueleto `minimal`: dominio sin lógica, solo tipos + firmas + stubs que enlaza
 
 ```sh
 make
-make tests
-./build/bubble_cli
-./build/sq_cli
 ```
 
 ## Estructura
 
-- `bubble-sort/cli/main.cpp` — CLI vacío
-- `bubble-sort/src/` — `*_core.h` (dominio) + `*_operations.{h,cpp}` (stubs sin lógica)
-- `bubble-sort/tests/` — tests vacíos en verde
-- `stack-queue/` — igual: `array_stack`, `array_queue`, `linked_stack`, `linked_queue`
+- `bubble-sort/arreglo/` — `nucleo.h` + `operaciones.h` (`arreglo::Arreglo`, burbuja, `inline`)
+- `bubble-sort/lista/` — `nucleo.h` + `operaciones.h` (`lista::Lista`)
+- `stack-queue/arreglo/pila/` y `stack-queue/arreglo/cola/` — `nucleo.h` + `operaciones.h` (`arreglo::pila::Pila`, `arreglo::cola::Cola`)
+- `stack-queue/lista/pila/` y `stack-queue/lista/cola/` — (`lista::pila::Pila`, `lista::cola::Cola`)
