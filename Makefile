@@ -1,7 +1,7 @@
 CXX := g++
 CXXFLAGS := -std=c++17 -Wall -Wextra -Wpedantic
 
-HEADERS := bubble-sort/arreglo/nucleo.h bubble-sort/arreglo/operaciones.h bubble-sort/lista/nucleo.h bubble-sort/lista/operaciones.h stack-queue/arreglo/pila/nucleo.h stack-queue/arreglo/pila/operaciones.h stack-queue/arreglo/cola/nucleo.h stack-queue/arreglo/cola/operaciones.h stack-queue/lista/pila/nucleo.h stack-queue/lista/pila/operaciones.h stack-queue/lista/cola/nucleo.h stack-queue/lista/cola/operaciones.h
+HEADERS := burbuja/arreglo/base.h burbuja/arreglo/operaciones.h burbuja/lista/base.h burbuja/lista/operaciones.h pila-cola/arreglo/pila/base.h pila-cola/arreglo/pila/operaciones.h pila-cola/arreglo/cola/base.h pila-cola/arreglo/cola/operaciones.h pila-cola/lista/pila/base.h pila-cola/lista/pila/operaciones.h pila-cola/lista/cola/base.h pila-cola/lista/cola/operaciones.h
 
 all: check
 

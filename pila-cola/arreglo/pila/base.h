@@ -4,12 +4,12 @@
 namespace arreglo {
 namespace pila {
 
-constexpr std::size_t TAMANO_MAXIMO = 64;
+constexpr std::size_t LONGITUD_MAXIMA = 64;
 
 template <typename Tipo>
 struct Pila {
-  Tipo valores[TAMANO_MAXIMO];
-  unsigned tamano = 0;
+  Tipo valores[LONGITUD_MAXIMA];
+  unsigned longitud = 0;
 };
 
 }

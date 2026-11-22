@@ -12,7 +12,7 @@ make
 
 ## Estructura
 
-- `bubble-sort/arreglo/` — `nucleo.h` + `operaciones.h` (`arreglo::Arreglo`, burbuja, `inline`)
-- `bubble-sort/lista/` — `nucleo.h` + `operaciones.h` (`lista::Lista`)
-- `stack-queue/arreglo/pila/` y `stack-queue/arreglo/cola/` — `nucleo.h` + `operaciones.h` (`arreglo::pila::Pila`, `arreglo::cola::Cola`)
-- `stack-queue/lista/pila/` y `stack-queue/lista/cola/` — (`lista::pila::Pila`, `lista::cola::Cola`)
+- `burbuja/arreglo/` — `base.h` + `operaciones.h` (`arreglo::Arreglo`, burbuja, `inline`)
+- `burbuja/lista/` — `base.h` + `operaciones.h` (`lista::Lista`)
+- `pila-cola/arreglo/pila/` y `pila-cola/arreglo/cola/` — `base.h` + `operaciones.h` (`arreglo::pila::Pila`, `arreglo::cola::Cola`)
+- `pila-cola/lista/pila/` y `pila-cola/lista/cola/` — (`lista::pila::Pila`, `lista::cola::Cola`)
