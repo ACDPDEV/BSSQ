@@ -6,7 +6,7 @@
 
 int main() {
   lista::Lista<vista::Estudiante> datos;
-  std::cout << "Burbuja Notas (lista)" << '\n';
+  vista::mostrar_titulo("Burbuja Notas (lista)");
   int cantidad = 0;
   if (!vista::pedir_cantidad_inicial(cantidad)) {
     return 0;
@@ -17,12 +17,12 @@ int main() {
   }
   while (true) {
     vista::limpiar_pantalla();
-    std::cout << "Burbuja Notas (lista)" << '\n';
+    vista::mostrar_titulo("Burbuja Notas (lista)");
     vista::mostrar_previa(datos);
-    std::cout << "1 Ordenar" << '\n';
-    std::cout << "2 Mostrar" << '\n';
-    std::cout << "3 Modificar" << '\n';
-    std::cout << "0 Salir" << '\n';
+    std::cout << "  1 Ordenar" << '\n';
+    std::cout << "  2 Mostrar" << '\n';
+    std::cout << "  3 Modificar" << '\n';
+    std::cout << "  0 Salir" << '\n';
     std::cout << "Opcion: ";
     int opcion = 0;
     if (!vista::leer_entero(opcion)) {
@@ -43,13 +43,13 @@ int main() {
     } else if (opcion == 3) {
       while (true) {
         vista::limpiar_pantalla();
-        std::cout << "Burbuja Notas (lista)" << '\n';
+        vista::mostrar_titulo("Burbuja Notas (lista)");
         vista::mostrar_previa(datos);
-        std::cout << "a Reescribir" << '\n';
-        std::cout << "b Insertar" << '\n';
-        std::cout << "c Borrar" << '\n';
-        std::cout << "d Vaciar" << '\n';
-        std::cout << "0 Volver" << '\n';
+        std::cout << "  a Reescribir" << '\n';
+        std::cout << "  b Insertar" << '\n';
+        std::cout << "  c Borrar" << '\n';
+        std::cout << "  d Vaciar" << '\n';
+        std::cout << "  0 Volver" << '\n';
         std::cout << "Opcion: ";
         std::string elegida;
         if (!vista::leer_linea(elegida)) {

@@ -11,7 +11,7 @@ int main() {
   arreglo::pila::Pila<vista::Registro> historial = arreglo::pila::crear_pila<vista::Registro>();
   vista::Estado matricula;
   matricula.cantidad = 0;
-  std::cout << "Pila Cola (arreglo)" << '\n';
+  vista::mostrar_titulo("Pila Cola (arreglo)");
   int cantidad = 0;
   if (!vista::pedir_cantidad_inicial(cantidad)) {
     return 0;
@@ -33,19 +33,19 @@ int main() {
   }
   while (true) {
     vista::limpiar_pantalla();
-    std::cout << "Pila Cola (arreglo)" << '\n';
+    vista::mostrar_titulo("Pila Cola (arreglo)");
     vista::mostrar_previa_cola(cola);
     vista::mostrar_previa_matricula(matricula);
     vista::mostrar_previa_historial(historial);
-    std::cout << "1 Guardar pedido" << '\n';
-    std::cout << "2 Desempaquetar" << '\n';
-    std::cout << "3 Mostrar cola" << '\n';
-    std::cout << "4 Matricularse" << '\n';
-    std::cout << "5 Desmatricularse" << '\n';
-    std::cout << "6 Vaciar matriculas" << '\n';
-    std::cout << "7 Deshacer matricula" << '\n';
-    std::cout << "8 Mostrar matricula" << '\n';
-    std::cout << "0 Salir" << '\n';
+    std::cout << "  1 Guardar pedido" << '\n';
+    std::cout << "  2 Desempaquetar" << '\n';
+    std::cout << "  3 Mostrar cola" << '\n';
+    std::cout << "  4 Matricularse" << '\n';
+    std::cout << "  5 Desmatricularse" << '\n';
+    std::cout << "  6 Vaciar matriculas" << '\n';
+    std::cout << "  7 Deshacer matricula" << '\n';
+    std::cout << "  8 Mostrar matricula" << '\n';
+    std::cout << "  0 Salir" << '\n';
     std::cout << "Opcion: ";
     int opcion = 0;
     if (!vista::leer_entero(opcion)) {

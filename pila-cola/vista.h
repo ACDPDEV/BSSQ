@@ -31,6 +31,18 @@ inline void limpiar_pantalla() {
 #endif
 }
 
+inline void mostrar_titulo(const std::string& texto) {
+  std::string borde(texto.size() + 4, '#');
+  std::cout << borde << '\n';
+  std::cout << "# " << texto << " #" << '\n';
+  std::cout << borde << '\n';
+}
+
+inline void mostrar_seccion(const std::string& texto) {
+  std::cout << "# " << texto << '\n';
+  std::cout << "# " << std::string(texto.size(), '-') << '\n';
+}
+
 inline void pausa_menu() {
   std::cout << "Presione Enter para regresar al menu...";
   std::string resto;
@@ -329,7 +341,7 @@ inline void mostrar_pedido(const Pedido& pedido) {
 }
 
 inline void mostrar_previa_cola(const arreglo::cola::Cola<Pedido>& cola) {
-  std::cout << "Pedidos [" << cola.longitud << "]: ";
+  std::cout << "  Pedidos [" << cola.longitud << "]: ";
   if (cola.longitud == 0) {
     std::cout << "vacia";
   } else {
@@ -339,7 +351,7 @@ inline void mostrar_previa_cola(const arreglo::cola::Cola<Pedido>& cola) {
 }
 
 inline void mostrar_previa_cola(const lista::cola::Cola<Pedido>& cola) {
-  std::cout << "Pedidos [" << cola.cantidad_guardada << "]: ";
+  std::cout << "  Pedidos [" << cola.cantidad_guardada << "]: ";
   if (cola.frente == nullptr) {
     std::cout << "vacia";
   } else {
@@ -349,7 +361,7 @@ inline void mostrar_previa_cola(const lista::cola::Cola<Pedido>& cola) {
 }
 
 inline void mostrar_previa_matricula(const Estado& estado) {
-  std::cout << "Matricula [" << estado.cantidad << "]: ";
+  std::cout << "  Matricula [" << estado.cantidad << "]: ";
   if (estado.cantidad == 0) {
     std::cout << "vacia";
   } else {
@@ -360,7 +372,7 @@ inline void mostrar_previa_matricula(const Estado& estado) {
 }
 
 inline void mostrar_previa_historial(const arreglo::pila::Pila<Registro>& historial) {
-  std::cout << "Historial [" << historial.longitud << "]: ";
+  std::cout << "  Historial [" << historial.longitud << "]: ";
   if (historial.longitud == 0) {
     std::cout << "vacio";
   } else {
@@ -370,7 +382,7 @@ inline void mostrar_previa_historial(const arreglo::pila::Pila<Registro>& histor
 }
 
 inline void mostrar_previa_historial(const lista::pila::Pila<Registro>& historial) {
-  std::cout << "Historial [" << historial.cantidad_valores << "]: ";
+  std::cout << "  Historial [" << historial.cantidad_valores << "]: ";
   if (historial.cima == nullptr) {
     std::cout << "vacio";
   } else {
@@ -380,50 +392,57 @@ inline void mostrar_previa_historial(const lista::pila::Pila<Registro>& historia
 }
 
 inline void mostrar_cola_detalle(const arreglo::cola::Cola<Pedido>& cola) {
+  std::cout << '\n';
+  mostrar_seccion("Cola");
   if (cola.longitud == 0) {
-    std::cout << "Cola vacia." << '\n';
+    std::cout << "  Cola vacia." << '\n';
     return;
   }
   for (unsigned pedido = 0; pedido < cola.longitud; ++pedido) {
     const Pedido& actual = cola.valores[pedido];
-    std::cout << "Pedido " << pedido << ": " << actual.persona.nombre << " | " << actual.persona.codigo << '\n';
+    std::cout << "  Pedido " << pedido << ": " << actual.persona.nombre << " | " << actual.persona.codigo << '\n';
     for (unsigned linea = 0; linea < actual.cantidad_lineas; ++linea) {
-      std::cout << "  - " << actual.lineas[linea].nombre << " x " << actual.lineas[linea].cantidad << '\n';
+      std::cout << "    - " << actual.lineas[linea].nombre << " x " << actual.lineas[linea].cantidad << '\n';
     }
   }
 }
 
 inline void mostrar_cola_detalle(const lista::cola::Cola<Pedido>& cola) {
+  std::cout << '\n';
+  mostrar_seccion("Cola");
   if (cola.frente == nullptr) {
-    std::cout << "Cola vacia." << '\n';
+    std::cout << "  Cola vacia." << '\n';
     return;
   }
   unsigned pedido = 0;
   for (lista::cola::Nodo<Pedido>* actual = cola.frente; actual != nullptr; actual = actual->siguiente) {
-    std::cout << "Pedido " << pedido << ": " << actual->valor.persona.nombre << " | " << actual->valor.persona.codigo << '\n';
+    std::cout << "  Pedido " << pedido << ": " << actual->valor.persona.nombre << " | " << actual->valor.persona.codigo << '\n';
     for (unsigned linea = 0; linea < actual->valor.cantidad_lineas; ++linea) {
-      std::cout << "  - " << actual->valor.lineas[linea].nombre << " x " << actual->valor.lineas[linea].cantidad << '\n';
+      std::cout << "    - " << actual->valor.lineas[linea].nombre << " x " << actual->valor.lineas[linea].cantidad << '\n';
     }
     ++pedido;
   }
 }
 
 inline void mostrar_matricula(const Estado& estado) {
+  std::cout << '\n';
+  mostrar_seccion("Matricula");
   if (estado.cantidad == 0) {
-    std::cout << "Matricula vacia." << '\n';
+    std::cout << "  Matricula vacia." << '\n';
     return;
   }
   for (unsigned casilla = 0; casilla < estado.cantidad; ++casilla) {
     const Curso& curso = estado.cursos[casilla];
-    std::cout << "[" << casilla << "] " << curso.id << " " << curso.nombre << " | " << curso.profesor << " | " << curso.inicio.dia << " " << curso.inicio.hora << ":" << curso.inicio.minuto << " - " << curso.fin.dia << " " << curso.fin.hora << ":" << curso.fin.minuto << " | " << curso.creditos << '\n';
+    std::cout << "  [" << casilla << "] " << curso.id << " " << curso.nombre << " | " << curso.profesor << " | " << curso.inicio.dia << " " << curso.inicio.hora << ":" << curso.inicio.minuto << " - " << curso.fin.dia << " " << curso.fin.hora << ":" << curso.fin.minuto << " | " << curso.creditos << '\n';
   }
 }
 
 inline void mostrar_catalogo() {
-  std::cout << "Catalogo:" << '\n';
+  std::cout << '\n';
+  mostrar_seccion("Catalogo:");
   for (int casilla = 0; casilla < CANTIDAD_CATALOGO; ++casilla) {
     const Curso& curso = CATALOGO[casilla];
-    std::cout << curso.id << " " << curso.nombre << " | " << curso.profesor << " | " << curso.inicio.dia << " " << curso.inicio.hora << ":" << curso.inicio.minuto << " - " << curso.fin.dia << " " << curso.fin.hora << ":" << curso.fin.minuto << " | " << curso.creditos << '\n';
+    std::cout << "  " << curso.id << " " << curso.nombre << " | " << curso.profesor << " | " << curso.inicio.dia << " " << curso.inicio.hora << ":" << curso.inicio.minuto << " - " << curso.fin.dia << " " << curso.fin.hora << ":" << curso.fin.minuto << " | " << curso.creditos << '\n';
   }
 }
 

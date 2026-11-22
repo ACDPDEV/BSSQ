@@ -27,6 +27,18 @@ inline void limpiar_pantalla() {
 #endif
 }
 
+inline void mostrar_titulo(const std::string& texto) {
+  std::string borde(texto.size() + 4, '#');
+  std::cout << borde << '\n';
+  std::cout << "# " << texto << " #" << '\n';
+  std::cout << borde << '\n';
+}
+
+inline void mostrar_seccion(const std::string& texto) {
+  std::cout << "# " << texto << '\n';
+  std::cout << "# " << std::string(texto.size(), '-') << '\n';
+}
+
 inline void pausa_menu() {
   std::cout << "Presione Enter para regresar al menu...";
   std::string resto;
@@ -235,7 +247,7 @@ inline bool ingresar_varios(lista::Lista<Estudiante>& lista, int cantidad) {
 }
 
 inline void mostrar_previa(const arreglo::Arreglo<Estudiante>& arreglo) {
-  std::cout << "Notas [" << arreglo.longitud << "]: ";
+  std::cout << "  Notas [" << arreglo.longitud << "]: ";
   unsigned limite = arreglo.longitud < 6 ? arreglo.longitud : 6;
   for (unsigned casilla = 0; casilla < limite; ++casilla) {
     if (casilla > 0) std::cout << ", ";
@@ -246,7 +258,7 @@ inline void mostrar_previa(const arreglo::Arreglo<Estudiante>& arreglo) {
 }
 
 inline void mostrar_previa(const lista::Lista<Estudiante>& lista) {
-  std::cout << "Notas [" << lista.cantidad_valores << "]: ";
+  std::cout << "  Notas [" << lista.cantidad_valores << "]: ";
   unsigned mostrados = 0;
   for (lista::Nodo<Estudiante>* actual = lista.cabeza; actual != nullptr && mostrados < 6; actual = actual->siguiente) {
     if (mostrados > 0) std::cout << ", ";
@@ -260,37 +272,39 @@ inline void mostrar_previa(const lista::Lista<Estudiante>& lista) {
 inline void mostrar_detalle(const arreglo::Arreglo<Estudiante>& arreglo) {
   for (unsigned casilla = 0; casilla < arreglo.longitud; ++casilla) {
     const Estudiante& estudiante = arreglo.valores[casilla];
-    std::cout << "[" << casilla << "] " << estudiante.nombre << " | " << estudiante.codigo << " | " << estudiante.promedio << '\n';
+    std::cout << "  [" << casilla << "] " << estudiante.nombre << " | " << estudiante.codigo << " | " << estudiante.promedio << '\n';
   }
-  if (arreglo.longitud == 0) std::cout << "Lista vacia." << '\n';
+  if (arreglo.longitud == 0) std::cout << "  Lista vacia." << '\n';
 }
 
 inline void mostrar_detalle(const lista::Lista<Estudiante>& lista) {
   int casilla = 0;
   for (lista::Nodo<Estudiante>* actual = lista.cabeza; actual != nullptr; actual = actual->siguiente) {
-    std::cout << "[" << casilla << "] " << actual->valor.nombre << " | " << actual->valor.codigo << " | " << actual->valor.promedio << '\n';
+    std::cout << "  [" << casilla << "] " << actual->valor.nombre << " | " << actual->valor.codigo << " | " << actual->valor.promedio << '\n';
     ++casilla;
   }
-  if (lista.cantidad_valores == 0) std::cout << "Lista vacia." << '\n';
+  if (lista.cantidad_valores == 0) std::cout << "  Lista vacia." << '\n';
 }
 
 inline void mostrar_cuantiles(const arreglo::Arreglo<Estudiante>& arreglo) {
   unsigned tercio = arreglo.longitud / 3;
   unsigned quinto = arreglo.longitud / 5;
-  std::cout << "Tercio superior (" << tercio << "):" << '\n';
+  std::cout << '\n';
+  mostrar_seccion("Tercio superior (" + std::to_string(tercio) + "):");
   if (tercio == 0) {
-    std::cout << "Muy pocos datos." << '\n';
+    std::cout << "  Muy pocos datos." << '\n';
   } else {
     for (unsigned posicion = arreglo.longitud - tercio; posicion < arreglo.longitud; ++posicion) {
-      std::cout << "- " << arreglo.valores[posicion].nombre << " | " << arreglo.valores[posicion].promedio << '\n';
+      std::cout << "  - " << arreglo.valores[posicion].nombre << " | " << arreglo.valores[posicion].promedio << '\n';
     }
   }
-  std::cout << "Quinto superior (" << quinto << "):" << '\n';
+  std::cout << '\n';
+  mostrar_seccion("Quinto superior (" + std::to_string(quinto) + "):");
   if (quinto == 0) {
-    std::cout << "Muy pocos datos." << '\n';
+    std::cout << "  Muy pocos datos." << '\n';
   } else {
     for (unsigned posicion = arreglo.longitud - quinto; posicion < arreglo.longitud; ++posicion) {
-      std::cout << "- " << arreglo.valores[posicion].nombre << " | " << arreglo.valores[posicion].promedio << '\n';
+      std::cout << "  - " << arreglo.valores[posicion].nombre << " | " << arreglo.valores[posicion].promedio << '\n';
     }
   }
 }
@@ -299,26 +313,28 @@ inline void mostrar_cuantiles(const lista::Lista<Estudiante>& lista) {
   unsigned longitud = static_cast<unsigned>(lista.cantidad_valores);
   unsigned tercio = longitud / 3;
   unsigned quinto = longitud / 5;
-  std::cout << "Tercio superior (" << tercio << "):" << '\n';
+  std::cout << '\n';
+  mostrar_seccion("Tercio superior (" + std::to_string(tercio) + "):");
   if (tercio == 0) {
-    std::cout << "Muy pocos datos." << '\n';
+    std::cout << "  Muy pocos datos." << '\n';
   } else {
     unsigned casilla = 0;
     for (lista::Nodo<Estudiante>* actual = lista.cabeza; actual != nullptr; actual = actual->siguiente) {
       if (casilla >= longitud - tercio) {
-        std::cout << "- " << actual->valor.nombre << " | " << actual->valor.promedio << '\n';
+        std::cout << "  - " << actual->valor.nombre << " | " << actual->valor.promedio << '\n';
       }
       ++casilla;
     }
   }
-  std::cout << "Quinto superior (" << quinto << "):" << '\n';
+  std::cout << '\n';
+  mostrar_seccion("Quinto superior (" + std::to_string(quinto) + "):");
   if (quinto == 0) {
-    std::cout << "Muy pocos datos." << '\n';
+    std::cout << "  Muy pocos datos." << '\n';
   } else {
     unsigned casilla = 0;
     for (lista::Nodo<Estudiante>* actual = lista.cabeza; actual != nullptr; actual = actual->siguiente) {
       if (casilla >= longitud - quinto) {
-        std::cout << "- " << actual->valor.nombre << " | " << actual->valor.promedio << '\n';
+        std::cout << "  - " << actual->valor.nombre << " | " << actual->valor.promedio << '\n';
       }
       ++casilla;
     }
