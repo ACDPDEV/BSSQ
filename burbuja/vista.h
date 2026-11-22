@@ -29,6 +29,7 @@ inline void limpiar_pantalla() {
 
 inline void mostrar_titulo(const std::string& texto) {
   std::string borde(texto.size() + 4, '#');
+  std::cout << '\n';
   std::cout << borde << '\n';
   std::cout << "# " << texto << " #" << '\n';
   std::cout << borde << '\n';
@@ -43,6 +44,7 @@ inline void pausa_menu() {
   std::cout << "Presione Enter para regresar al menu...";
   std::string resto;
   std::getline(std::cin, resto);
+  std::cout << '\n';
 }
 
 inline bool leer_linea(std::string& salida) {
@@ -222,6 +224,7 @@ inline bool pedir_cantidad_inicial(int& cantidad) {
 
 inline bool ingresar_varios(arreglo::Arreglo<Estudiante>& arreglo, int cantidad) {
   for (int indice = 0; indice < cantidad; ++indice) {
+    std::cout << '\n';
     std::cout << "--- Estudiante " << (indice + 1) << " de " << cantidad << " ---" << '\n';
     Estudiante estudiante;
     if (!pedir_estudiante(estudiante)) return false;
@@ -235,6 +238,7 @@ inline bool ingresar_varios(arreglo::Arreglo<Estudiante>& arreglo, int cantidad)
 
 inline bool ingresar_varios(lista::Lista<Estudiante>& lista, int cantidad) {
   for (int indice = 0; indice < cantidad; ++indice) {
+    std::cout << '\n';
     std::cout << "--- Estudiante " << (indice + 1) << " de " << cantidad << " ---" << '\n';
     Estudiante estudiante;
     if (!pedir_estudiante(estudiante)) return false;

@@ -21,6 +21,7 @@ int main() {
     cantidad = static_cast<int>(arreglo::cola::LONGITUD_MAXIMA);
   }
   for (int indice = 0; indice < cantidad; ++indice) {
+    std::cout << '\n';
     std::cout << "--- Pedido " << (indice + 1) << " de " << cantidad << " ---" << '\n';
     vista::Pedido pedido;
     if (!vista::pedir_pedido(pedido)) {

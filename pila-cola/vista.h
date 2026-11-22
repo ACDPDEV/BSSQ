@@ -33,6 +33,7 @@ inline void limpiar_pantalla() {
 
 inline void mostrar_titulo(const std::string& texto) {
   std::string borde(texto.size() + 4, '#');
+  std::cout << '\n';
   std::cout << borde << '\n';
   std::cout << "# " << texto << " #" << '\n';
   std::cout << borde << '\n';
@@ -47,6 +48,7 @@ inline void pausa_menu() {
   std::cout << "Presione Enter para regresar al menu...";
   std::string resto;
   std::getline(std::cin, resto);
+  std::cout << '\n';
 }
 
 inline bool leer_linea(std::string& salida) {
@@ -289,6 +291,7 @@ inline bool pedir_pedido(Pedido& pedido) {
   }
   pedido.cantidad_lineas = static_cast<unsigned>(total);
   for (unsigned casilla = 0; casilla < pedido.cantidad_lineas; ++casilla) {
+    std::cout << '\n';
     std::cout << "--- Linea " << (casilla + 1) << " de " << total << " ---" << '\n';
     if (!pedir_linea(pedido.lineas[casilla])) return false;
   }
