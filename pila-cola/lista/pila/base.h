@@ -3,13 +3,15 @@
 namespace lista {
 namespace pila {
 
+template <typename Tipo>
 struct Nodo {
-  int valor = 0;
-  Nodo* siguiente = nullptr;
+  Tipo valor{};
+  Nodo<Tipo>* siguiente = nullptr;
 };
 
+template <typename Tipo>
 struct Pila {
-  Nodo* cima = nullptr;
+  Nodo<Tipo>* cima = nullptr;
   int cantidad_valores = 0;
 };
 
