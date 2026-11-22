@@ -9,7 +9,17 @@
 
 namespace vista {
 
+inline bool hay_terminal() {
+  const char* variable = std::getenv("TERM");
+  if (variable == nullptr) return false;
+  if (variable[0] == '\0') return false;
+  std::string texto = variable;
+  if (texto == "dumb") return false;
+  return true;
+}
+
 inline void limpiar_pantalla() {
+  if (!hay_terminal()) return;
 #ifdef _WIN32
   std::system("cls");
 #else
@@ -24,7 +34,13 @@ inline void pausa_menu() {
 }
 
 inline bool leer_linea(std::string& salida) {
-  return static_cast<bool>(std::getline(std::cin, salida));
+  if (!std::getline(std::cin, salida)) return false;
+  std::string::size_type inicio = 0;
+  while (inicio < salida.size() && (salida[inicio] == ' ' || salida[inicio] == '\t' || salida[inicio] == '\r')) ++inicio;
+  std::string::size_type fin = salida.size();
+  while (fin > inicio && (salida[fin - 1] == ' ' || salida[fin - 1] == '\t' || salida[fin - 1] == '\r')) --fin;
+  salida = salida.substr(inicio, fin - inicio);
+  return true;
 }
 
 inline bool leer_entero(int& salida) {
@@ -44,11 +60,38 @@ inline bool leer_entero(int& salida) {
 inline bool leer_flotante(float& salida) {
   std::string texto;
   while (leer_linea(texto)) {
-    try {
-      std::size_t posicion = 0;
-      salida = std::stof(texto, &posicion);
-      if (posicion == texto.size()) return true;
-    } catch (...) {
+    bool forma = false;
+    if (!texto.empty()) {
+      bool punto = false;
+      bool digito = false;
+      bool bien = true;
+      for (std::string::size_type casilla = 0; casilla < texto.size(); ++casilla) {
+        char simbolo = texto[casilla];
+        if (simbolo >= '0' && simbolo <= '9') {
+          digito = true;
+        } else if (simbolo == '.') {
+          if (punto) {
+            bien = false;
+            break;
+          }
+          punto = true;
+        } else {
+          bien = false;
+          break;
+        }
+      }
+      if (bien && digito) forma = true;
+    }
+    if (forma) {
+      try {
+        std::size_t posicion = 0;
+        float valor = std::stof(texto, &posicion);
+        if (posicion == texto.size()) {
+          salida = valor;
+          return true;
+        }
+      } catch (...) {
+      }
     }
     std::cout << "Numero invalido, intente de nuevo: ";
   }
@@ -65,18 +108,40 @@ inline bool leer_confirmacion() {
   return false;
 }
 
-inline bool es_letra_valida(char letra) {
-  unsigned char simbolo = static_cast<unsigned char>(letra);
-  return (simbolo >= 'A' && simbolo <= 'Z') || (simbolo >= 'a' && simbolo <= 'z') || simbolo == ' ' || simbolo >= 128;
-}
-
 inline bool solo_letras(const std::string& texto) {
   bool hay_letra = false;
-  for (char letra : texto) {
-    unsigned char simbolo = static_cast<unsigned char>(letra);
-    if (simbolo == ' ') continue;
-    if (!es_letra_valida(letra)) return false;
+  std::string::size_type casilla = 0;
+  while (casilla < texto.size()) {
+    unsigned char simbolo = static_cast<unsigned char>(texto[casilla]);
+    if (simbolo <= 127) {
+      if (simbolo == ' ') {
+        ++casilla;
+        continue;
+      }
+      if ((simbolo >= 'A' && simbolo <= 'Z') || (simbolo >= 'a' && simbolo <= 'z')) {
+        hay_letra = true;
+        ++casilla;
+        continue;
+      }
+      return false;
+    }
+    unsigned longitud = 0;
+    if (simbolo >= 194 && simbolo <= 223) {
+      longitud = 2;
+    } else if (simbolo >= 224 && simbolo <= 239) {
+      longitud = 3;
+    } else if (simbolo >= 240 && simbolo <= 244) {
+      longitud = 4;
+    } else {
+      return false;
+    }
+    if (casilla + longitud > texto.size()) return false;
+    for (unsigned resto = 1; resto < longitud; ++resto) {
+      unsigned char continuo = static_cast<unsigned char>(texto[casilla + resto]);
+      if (continuo < 128 || continuo > 191) return false;
+    }
     hay_letra = true;
+    casilla += longitud;
   }
   return hay_letra;
 }
@@ -125,6 +190,7 @@ inline bool pedir_estudiante(Estudiante& estudiante) {
     float promedio = 0.0F;
     if (!leer_flotante(promedio)) return false;
     if (promedio >= 0.0F && promedio <= 20.0F) {
+      promedio = promedio + 0.0F;
       estudiante.promedio = promedio;
       break;
     }

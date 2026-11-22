@@ -12,6 +12,7 @@ int main() {
     return 0;
   }
   if (!vista::ingresar_varios(datos, cantidad)) {
+    lista::vaciar(datos);
     return 0;
   }
   while (true) {
@@ -25,6 +26,7 @@ int main() {
     std::cout << "Opcion: ";
     int opcion = 0;
     if (!vista::leer_entero(opcion)) {
+      lista::vaciar(datos);
       return 0;
     }
     if (opcion == 0) {

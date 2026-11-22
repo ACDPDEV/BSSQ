@@ -12,6 +12,7 @@ int main() {
     return 0;
   }
   if (cantidad > static_cast<int>(arreglo::LONGITUD_MAXIMA)) {
+    std::cout << "Tope " << arreglo::LONGITUD_MAXIMA << ", se cargan " << arreglo::LONGITUD_MAXIMA << "." << '\n';
     cantidad = static_cast<int>(arreglo::LONGITUD_MAXIMA);
   }
   if (!vista::ingresar_varios(datos, cantidad)) {

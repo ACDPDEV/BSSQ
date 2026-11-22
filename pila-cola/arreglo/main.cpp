@@ -17,6 +17,7 @@ int main() {
     return 0;
   }
   if (cantidad > static_cast<int>(arreglo::cola::LONGITUD_MAXIMA)) {
+    std::cout << "Tope " << arreglo::cola::LONGITUD_MAXIMA << ", se cargan " << arreglo::cola::LONGITUD_MAXIMA << "." << '\n';
     cantidad = static_cast<int>(arreglo::cola::LONGITUD_MAXIMA);
   }
   for (int indice = 0; indice < cantidad; ++indice) {
@@ -42,7 +43,7 @@ int main() {
     std::cout << "4 Matricularse" << '\n';
     std::cout << "5 Desmatricularse" << '\n';
     std::cout << "6 Vaciar matriculas" << '\n';
-    std::cout << "7 Deshacer" << '\n';
+    std::cout << "7 Deshacer matricula" << '\n';
     std::cout << "8 Mostrar matricula" << '\n';
     std::cout << "0 Salir" << '\n';
     std::cout << "Opcion: ";
@@ -53,14 +54,18 @@ int main() {
     if (opcion == 0) {
       return 0;
     } else if (opcion == 1) {
-      vista::Pedido pedido;
-      if (!vista::pedir_pedido(pedido)) {
-        return 0;
-      }
-      if (arreglo::cola::encolar(cola, pedido)) {
-        std::cout << "Pedido guardado." << '\n';
-      } else {
+      if (cola.longitud >= arreglo::cola::LONGITUD_MAXIMA) {
         std::cout << "Cola llena." << '\n';
+      } else {
+        vista::Pedido pedido;
+        if (!vista::pedir_pedido(pedido)) {
+          return 0;
+        }
+        if (arreglo::cola::encolar(cola, pedido)) {
+          std::cout << "Pedido guardado." << '\n';
+        } else {
+          std::cout << "Cola llena." << '\n';
+        }
       }
       vista::pausa_menu();
     } else if (opcion == 2) {
@@ -99,10 +104,11 @@ int main() {
         registro.accion = "Matricular curso";
         registro.estado = matricula;
         if (!arreglo::pila::apilar(historial, registro)) {
-          std::cout << "Sin historial." << '\n';
+          std::cout << "Historial lleno, sin cambios." << '\n';
+        } else {
+          vista::agregar_curso(matricula, *elegido);
+          std::cout << "Matriculado." << '\n';
         }
-        vista::agregar_curso(matricula, *elegido);
-        std::cout << "Matriculado." << '\n';
       }
       vista::pausa_menu();
     } else if (opcion == 5) {
@@ -127,33 +133,39 @@ int main() {
         registro.accion = "Desmatricular curso";
         registro.estado = matricula;
         if (!arreglo::pila::apilar(historial, registro)) {
-          std::cout << "Sin historial." << '\n';
-        }
-        vista::Curso retirado;
-        if (vista::quitar_curso_por_casilla(matricula, static_cast<unsigned>(casilla), retirado)) {
-          std::cout << "Desmatriculado: " << retirado.nombre << '\n';
+          std::cout << "Historial lleno, sin cambios." << '\n';
         } else {
-          std::cout << "No se pudo desmatricular." << '\n';
+          vista::Curso retirado;
+          if (vista::quitar_curso_por_casilla(matricula, static_cast<unsigned>(casilla), retirado)) {
+            std::cout << "Desmatriculado: " << retirado.nombre << '\n';
+          } else {
+            std::cout << "No se pudo desmatricular." << '\n';
+          }
         }
         vista::pausa_menu();
       }
     } else if (opcion == 6) {
-      std::cout << "Vaciar matriculas (s/n): ";
-      bool confirmado = vista::leer_confirmacion();
-      if (!std::cin) {
-        return 0;
-      }
-      if (confirmado) {
-        vista::Registro registro;
-        registro.accion = "Vaciar matriculas";
-        registro.estado = matricula;
-        if (!arreglo::pila::apilar(historial, registro)) {
-          std::cout << "Sin historial." << '\n';
-        }
-        vista::vaciar_estado(matricula);
-        std::cout << "Matriculas vaciadas." << '\n';
-      } else {
+      if (matricula.cantidad == 0) {
         std::cout << "Sin cambios." << '\n';
+      } else {
+        std::cout << "Vaciar matriculas (s/n): ";
+        bool confirmado = vista::leer_confirmacion();
+        if (!std::cin) {
+          return 0;
+        }
+        if (confirmado) {
+          vista::Registro registro;
+          registro.accion = "Vaciar matriculas";
+          registro.estado = matricula;
+          if (!arreglo::pila::apilar(historial, registro)) {
+            std::cout << "Historial lleno, sin cambios." << '\n';
+          } else {
+            vista::vaciar_estado(matricula);
+            std::cout << "Matriculas vaciadas." << '\n';
+          }
+        } else {
+          std::cout << "Sin cambios." << '\n';
+        }
       }
       vista::pausa_menu();
     } else if (opcion == 7) {
