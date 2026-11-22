@@ -3,14 +3,16 @@
 namespace lista {
 namespace cola {
 
+template <typename Tipo>
 struct Nodo {
-  int valor = 0;
-  Nodo* siguiente = nullptr;
+  Tipo valor{};
+  Nodo<Tipo>* siguiente = nullptr;
 };
 
+template <typename Tipo>
 struct Cola {
-  Nodo* frente = nullptr;
-  Nodo* fondo = nullptr;
+  Nodo<Tipo>* frente = nullptr;
+  Nodo<Tipo>* fondo = nullptr;
   int cantidad_guardada = 0;
 };
 

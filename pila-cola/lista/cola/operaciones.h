@@ -5,10 +5,12 @@
 namespace lista {
 namespace cola {
 
-inline Cola crear_cola() { return Cola{}; }
+template <typename Tipo>
+inline Cola<Tipo> crear_cola() { return Cola<Tipo>{}; }
 
-inline bool encolar(Cola& cola, int valor) {
-  Nodo* nodo = new (std::nothrow) Nodo();
+template <typename Tipo>
+inline bool encolar(Cola<Tipo>& cola, const Tipo& valor) {
+  Nodo<Tipo>* nodo = new (std::nothrow) Nodo<Tipo>();
   if (nodo == nullptr) return false;
   nodo->valor = valor;
   nodo->siguiente = nullptr;
@@ -23,10 +25,11 @@ inline bool encolar(Cola& cola, int valor) {
   return true;
 }
 
-inline bool desencolar(Cola& cola, int& valor_recuperado) {
+template <typename Tipo>
+inline bool desencolar(Cola<Tipo>& cola, Tipo& valor_recuperado) {
   if (cola.frente == nullptr) return false;
   valor_recuperado = cola.frente->valor;
-  Nodo* eliminado = cola.frente;
+  Nodo<Tipo>* eliminado = cola.frente;
   cola.frente = eliminado->siguiente;
   if (cola.frente == nullptr) cola.fondo = nullptr;
   delete eliminado;
@@ -34,17 +37,20 @@ inline bool desencolar(Cola& cola, int& valor_recuperado) {
   return true;
 }
 
-inline bool ver_frente(const Cola& cola, int& copia_frente) {
+template <typename Tipo>
+inline bool ver_frente(const Cola<Tipo>& cola, Tipo& copia_frente) {
   if (cola.frente == nullptr) return false;
   copia_frente = cola.frente->valor;
   return true;
 }
 
-inline int cantidad_guardada(const Cola& cola) { return cola.cantidad_guardada; }
+template <typename Tipo>
+inline int cantidad_guardada(const Cola<Tipo>& cola) { return cola.cantidad_guardada; }
 
-inline void vaciar_cola(Cola& cola) {
+template <typename Tipo>
+inline void vaciar_cola(Cola<Tipo>& cola) {
   while (cola.frente != nullptr) {
-    Nodo* eliminado = cola.frente;
+    Nodo<Tipo>* eliminado = cola.frente;
     cola.frente = eliminado->siguiente;
     delete eliminado;
   }

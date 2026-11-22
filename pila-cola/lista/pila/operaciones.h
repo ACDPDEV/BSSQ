@@ -5,10 +5,12 @@
 namespace lista {
 namespace pila {
 
-inline Pila crear_pila() { return Pila{}; }
+template <typename Tipo>
+inline Pila<Tipo> crear_pila() { return Pila<Tipo>{}; }
 
-inline bool apilar(Pila& pila, int valor) {
-  Nodo* nodo = new (std::nothrow) Nodo();
+template <typename Tipo>
+inline bool apilar(Pila<Tipo>& pila, const Tipo& valor) {
+  Nodo<Tipo>* nodo = new (std::nothrow) Nodo<Tipo>();
   if (nodo == nullptr) return false;
   nodo->valor = valor;
   nodo->siguiente = pila.cima;
@@ -17,25 +19,28 @@ inline bool apilar(Pila& pila, int valor) {
   return true;
 }
 
-inline bool desapilar(Pila& pila, int& valor_recuperado) {
+template <typename Tipo>
+inline bool desapilar(Pila<Tipo>& pila, Tipo& valor_recuperado) {
   if (pila.cima == nullptr) return false;
   valor_recuperado = pila.cima->valor;
-  Nodo* eliminado = pila.cima;
+  Nodo<Tipo>* eliminado = pila.cima;
   pila.cima = eliminado->siguiente;
   delete eliminado;
   --pila.cantidad_valores;
   return true;
 }
 
-inline bool ver_cima(const Pila& pila, int& valor_cima) {
+template <typename Tipo>
+inline bool ver_cima(const Pila<Tipo>& pila, Tipo& valor_cima) {
   if (pila.cima == nullptr) return false;
   valor_cima = pila.cima->valor;
   return true;
 }
 
-inline void vaciar_pila(Pila& pila) {
+template <typename Tipo>
+inline void vaciar_pila(Pila<Tipo>& pila) {
   while (pila.cima != nullptr) {
-    Nodo* eliminado = pila.cima;
+    Nodo<Tipo>* eliminado = pila.cima;
     pila.cima = eliminado->siguiente;
     delete eliminado;
   }

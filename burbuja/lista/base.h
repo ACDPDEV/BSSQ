@@ -2,13 +2,15 @@
 
 namespace lista {
 
+template <typename Tipo>
 struct Nodo {
-  int valor = 0;
-  Nodo* siguiente = nullptr;
+  Tipo valor{};
+  Nodo<Tipo>* siguiente = nullptr;
 };
 
+template <typename Tipo>
 struct Lista {
-  Nodo* cabeza = nullptr;
+  Nodo<Tipo>* cabeza = nullptr;
   int cantidad_valores = 0;
 };
 
