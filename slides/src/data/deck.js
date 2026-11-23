@@ -26,6 +26,7 @@ export const SECTIONS = [
   { id: "burbuja-comparativa-memoria", kind: "compare", title: "Comparativa: arreglo vs lista", topic: "Burbuja en dos memorias", speaker: SPEAKERS.aldair },
   { id: "burbuja-conclusiones", kind: "cierre", variant: "conclusiones", title: "Conclusiones", topic: "Notas UNT por cuantiles", speaker: SPEAKERS.aldair },
   { id: "burbuja-gracias", kind: "cierre", variant: "gracias", title: "Gracias", topic: "Notas UNT por cuantiles", speaker: SPEAKERS.aldair },
+  { id: "burbuja-apruebenos", kind: "meme", title: "Apruébenos por favor", topic: "Notas UNT por cuantiles", speaker: "Todos" },
   { id: "portada-pilas", kind: "cover", title: "Pilas con Arreglos", topic: "Matrícula con historial multinivel" },
   { id: "pilas-problema-1", kind: "problem", part: 1, flow: "pilas-problema", title: "Problema", topic: "Matrícula con historial" },
   { id: "pilas-problema-2", kind: "problem", part: 2, flow: "pilas-problema", title: "Problema", topic: "Matrícula con historial" },

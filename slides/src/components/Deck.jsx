@@ -7,6 +7,7 @@ import CompareTable from "./CompareTable.jsx";
 import OrdenIntro from "./OrdenIntro.jsx";
 import Cierre from "./Cierre.jsx";
 import Gracias from "./Gracias.jsx";
+import MemeFinal from "./MemeFinal.jsx";
 import Propuesta from "./Propuesta.jsx";
 import SlideShell from "./SlideShell.jsx";
 import SpeakerBadge from "./SpeakerBadge.jsx";
@@ -97,6 +98,7 @@ export default function Deck() {
         {s.kind === "compare" && <SlideShell eyebrow={s.topic} title={s.title} full speaker={s.speaker}><CompareTable section={s} /></SlideShell>}
         {s.kind === "intro" && <SlideShell eyebrow={s.topic} title={s.title} full speaker={s.speaker}><OrdenIntro variant={s.variant} /></SlideShell>}
         {s.kind === "cierre" && s.variant === "gracias" && <><SpeakerBadge name={s.speaker} light /><Gracias /></>}
+        {s.kind === "meme" && <MemeFinal speaker={s.speaker} />}
         {s.kind === "cierre" && s.variant === "propuesta" && <SlideShell eyebrow={s.topic} title={s.title} full speaker={s.speaker}><Propuesta /></SlideShell>}
         {s.kind === "cierre" && s.variant !== "gracias" && s.variant !== "propuesta" && <SlideShell eyebrow={s.topic} title={s.title} full speaker={s.speaker}><Cierre variant={s.variant} /></SlideShell>}
       </div>
