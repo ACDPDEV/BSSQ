@@ -1,0 +1,28 @@
+:root{
+  --bg:#FFFFFF;
+  --bg-soft:#F4F5F7;
+  --ink:#1A2333;
+  --ink-soft:#5B6B82;
+  --line:#E6E9EF;
+  --neo-light:#FFFFFF;
+  --neo-dark:#D9DEE7;
+  --accent:#2F6BFF;
+  --accent-2:#7C5CFF;
+  --mint:#22C39A;
+  --amber:#FFB020;
+  --title-font:"Bahnschrift Condensed",Bahnschrift,"Arial Narrow","Liberation Sans Narrow",sans-serif;
+  --body-font:"Segoe Print","Comic Sans MS","Segoe Script",cursive;
+  --mono-font:ui-monospace,"Cascadia Mono",SFMono-Regular,Consolas,Menlo,"DejaVu Sans Mono","Courier New",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body-font)}
+.neo{background:var(--bg);box-shadow:8px 8px 20px var(--neo-dark),-8px -8px 20px var(--neo-light);border-radius:24px;border:1px solid #fff}
+.neo-in{box-shadow:inset 6px 6px 14px var(--neo-dark),inset -6px -6px 14px var(--neo-light);border-radius:18px}
+.sticker{box-shadow:4px 4px 12px var(--neo-dark),-4px -4px 12px #fff;border-radius:16px}
+h1,h2,h3{font-family:var(--title-font);font-stretch:condensed;text-transform:uppercase;letter-spacing:.01em;margin:0;color:var(--ink);font-weight:700}
+h1,h2{font-weight:800}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.outline-title{color:#1A2333}
+@supports (-webkit-text-stroke:1px #000){.outline-title{color:transparent;-webkit-text-stroke:3px #1A2333}}

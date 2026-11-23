@@ -4,7 +4,7 @@ CXXFLAGS := -std=c++17 -Wall -Wextra -Wpedantic
 HEADERS := burbuja/arreglo/base.h burbuja/arreglo/operaciones.h burbuja/lista/base.h burbuja/lista/operaciones.h pila-cola/arreglo/pila/base.h pila-cola/arreglo/pila/operaciones.h pila-cola/arreglo/cola/base.h pila-cola/arreglo/cola/operaciones.h pila-cola/lista/pila/base.h pila-cola/lista/pila/operaciones.h pila-cola/lista/cola/base.h pila-cola/lista/cola/operaciones.h
 
 TUI_BURBUJA := build/tui_burbuja_arreglo build/tui_burbuja_lista
-TUI_PILACOLA := build/tui_pilacola_arreglo build/tui_pilacola_lista
+TUI_PILACOLA := build/tui_pila_arreglo build/tui_cola_arreglo build/tui_pila_lista build/tui_cola_lista
 
 all: check tui
 
@@ -18,13 +18,21 @@ build/tui_burbuja_lista: burbuja/lista/main.cpp burbuja/vista.h burbuja/arreglo/
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) -I. burbuja/lista/main.cpp -o build/tui_burbuja_lista
 
-build/tui_pilacola_arreglo: pila-cola/arreglo/main.cpp pila-cola/vista.h pila-cola/arreglo/pila/base.h pila-cola/arreglo/pila/operaciones.h pila-cola/arreglo/cola/base.h pila-cola/arreglo/cola/operaciones.h pila-cola/lista/pila/base.h pila-cola/lista/pila/operaciones.h pila-cola/lista/cola/base.h pila-cola/lista/cola/operaciones.h
+build/tui_pila_arreglo: pila-cola/arreglo/main-pila.cpp pila-cola/vista.h pila-cola/arreglo/pila/base.h pila-cola/arreglo/pila/operaciones.h
 	mkdir -p build
-	$(CXX) $(CXXFLAGS) -I. pila-cola/arreglo/main.cpp -o build/tui_pilacola_arreglo
+	$(CXX) $(CXXFLAGS) -I. pila-cola/arreglo/main-pila.cpp -o build/tui_pila_arreglo
 
-build/tui_pilacola_lista: pila-cola/lista/main.cpp pila-cola/vista.h pila-cola/arreglo/pila/base.h pila-cola/arreglo/pila/operaciones.h pila-cola/arreglo/cola/base.h pila-cola/arreglo/cola/operaciones.h pila-cola/lista/pila/base.h pila-cola/lista/pila/operaciones.h pila-cola/lista/cola/base.h pila-cola/lista/cola/operaciones.h
+build/tui_cola_arreglo: pila-cola/arreglo/main-cola.cpp pila-cola/vista.h pila-cola/arreglo/cola/base.h pila-cola/arreglo/cola/operaciones.h
 	mkdir -p build
-	$(CXX) $(CXXFLAGS) -I. pila-cola/lista/main.cpp -o build/tui_pilacola_lista
+	$(CXX) $(CXXFLAGS) -I. pila-cola/arreglo/main-cola.cpp -o build/tui_cola_arreglo
+
+build/tui_pila_lista: pila-cola/lista/main-pila.cpp pila-cola/vista.h pila-cola/lista/pila/base.h pila-cola/lista/pila/operaciones.h
+	mkdir -p build
+	$(CXX) $(CXXFLAGS) -I. pila-cola/lista/main-pila.cpp -o build/tui_pila_lista
+
+build/tui_cola_lista: pila-cola/lista/main-cola.cpp pila-cola/vista.h pila-cola/lista/cola/base.h pila-cola/lista/cola/operaciones.h
+	mkdir -p build
+	$(CXX) $(CXXFLAGS) -I. pila-cola/lista/main-cola.cpp -o build/tui_cola_lista
 
 check:
 	@for h in $(HEADERS); do echo "#include \"$$h\"" | $(CXX) $(CXXFLAGS) -I. -x c++ -fsyntax-only - || exit 1; done

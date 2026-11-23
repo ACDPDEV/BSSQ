@@ -35,10 +35,11 @@ int main() {
     }
     if (opcion == 1) {
       lista::ordenamiento_burbuja(datos);
-      vista::mostrar_cuantiles(datos);
+      vista::mostrar_detalle(datos);
       vista::pausa_menu();
     } else if (opcion == 2) {
       vista::mostrar_detalle(datos);
+      vista::mostrar_cuantiles(datos);
       vista::pausa_menu();
     } else if (opcion == 3) {
       while (true) {

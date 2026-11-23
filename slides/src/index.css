@@ -1,0 +1,16 @@
+html,body{margin:0;padding:0;height:100%;background:#FFFFFF}
+#root{width:100vw;min-height:100svh;margin:0;padding:0}
+button{font:inherit;padding:8px 14px;border-radius:12px;border:1px solid #E6E9EF;background:#fff;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+pre{margin:0}
+.deck-in{animation:deckIn .55s cubic-bezier(.2,.7,.2,1) both}
+.deck-out{animation:deckOut .26s ease-in both}
+@keyframes deckIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes deckOut{to{opacity:0;transform:translateY(-18px)}}
+@keyframes drift{to{stroke-dashoffset:-400}}
+.drift{animation:drift 14s linear infinite}
+@media (prefers-reduced-motion:reduce){.deck-in,.deck-out,.drift{animation:none!important}}
+@keyframes stickerFloat{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+.sticker-float{animation:stickerFloat 3.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.sticker-float{animation:none!important}}
+@keyframes rowPop{from{transform:scale(.985)}to{transform:none}}

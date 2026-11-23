@@ -1,0 +1,27 @@
+import { MEMBERS } from "../components/StickerAvatar.jsx";
+export const TEAM = MEMBERS;
+export const SECTIONS = [
+  { id: "portada-equipo", kind: "team", title: "Portada del Equipo", topic: "BSSQ" },
+  { id: "portada-burbuja", kind: "cover", title: "Ordenación Burbuja", topic: "Notas UNT por cuantiles" },
+  { id: "burbuja-problema-1", kind: "problem", part: 1, flow: "burbuja-problema", title: "Problema", topic: "Notas UNT por cuantiles" },
+  { id: "burbuja-problema-2", kind: "problem", part: 2, flow: "burbuja-problema", title: "Problema", topic: "Notas UNT por cuantiles" },
+  { id: "burbuja-problema-3", kind: "problem", part: 3, flow: "burbuja-problema", title: "Problema", topic: "Notas UNT por cuantiles" },
+  { id: "burbuja-problema-4", kind: "problem", part: 4, flow: "burbuja-problema", title: "Problema", topic: "Notas UNT por cuantiles" },
+  { id: "burbuja-arreglos", kind: "terminal", title: "Algoritmo + Prueba de escritorio", topic: "Arreglos" },
+  { id: "burbuja-listas", kind: "terminal", title: "Algoritmo + Prueba de escritorio", topic: "Listas" },
+  { id: "burbuja-comparativa", kind: "compare", title: "Comparativa", topic: "Burbuja frente a otros algoritmos" },
+  { id: "portada-pilas", kind: "cover", title: "Pilas con Arreglos", topic: "Matrícula con historial multinivel" },
+  { id: "pilas-problema-1", kind: "problem", part: 1, flow: "pilas-problema", title: "Problema", topic: "Matrícula con historial" },
+  { id: "pilas-problema-2", kind: "problem", part: 2, flow: "pilas-problema", title: "Problema", topic: "Matrícula con historial" },
+  { id: "pilas-problema-3", kind: "problem", part: 3, flow: "pilas-problema", title: "Problema", topic: "Matrícula con historial" },
+  { id: "pilas-problema-4", kind: "problem", part: 4, flow: "pilas-problema", title: "Problema", topic: "Matrícula con historial" },
+  { id: "pilas-algoritmo", kind: "terminal", title: "Algoritmo + Prueba de escritorio", topic: "Pila LIFO" },
+  { id: "pilas-comparativa", kind: "compare", title: "Comparativa", topic: "Pilas frente a listas enlazadas" },
+  { id: "portada-colas", kind: "cover", title: "Colas con Arreglos", topic: "Sistema de pedidos" },
+  { id: "colas-problema-1", kind: "problem", part: 1, flow: "colas-problema", title: "Problema", topic: "Sistema de pedidos FIFO" },
+  { id: "colas-problema-2", kind: "problem", part: 2, flow: "colas-problema", title: "Problema", topic: "Sistema de pedidos FIFO" },
+  { id: "colas-problema-3", kind: "problem", part: 3, flow: "colas-problema", title: "Problema", topic: "Sistema de pedidos FIFO" },
+  { id: "colas-problema-4", kind: "problem", part: 4, flow: "colas-problema", title: "Problema", topic: "Sistema de pedidos FIFO" },
+  { id: "colas-algoritmo", kind: "terminal", title: "Algoritmo + Prueba de escritorio", topic: "Cola FIFO" },
+  { id: "colas-comparativa", kind: "compare", title: "Comparativa", topic: "Colas frente a listas enlazadas" },
+];
