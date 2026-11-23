@@ -66,7 +66,13 @@ function hasWebGL() {
   }
 }
 export default function JellyNumbers() {
-  const [ok] = useState(hasWebGL);
+  const [ok] = useState(() => {
+    // ?static=1 fuerza el fallback estático (para exportar a PDF: el canvas WebGL sale en blanco en headless).
+    try {
+      if (new URLSearchParams(window.location.search).get("static") === "1") return false;
+    } catch { /* noop */ }
+    return hasWebGL();
+  });
   const [reduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   if (!ok) {
     return (

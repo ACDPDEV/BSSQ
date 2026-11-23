@@ -49,8 +49,8 @@ export function Envelope({ nombre, promedio, tint, border, w = 150 }) {
       }}
     >
       <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "34%", background: "#E3E8F0", clipPath: "polygon(0 0, 100% 0, 50% 100%)" }} />
-      <div style={{ position: "relative", fontFamily: "var(--mono-font)", letterSpacing: ".05em", fontWeight: 700, fontSize: 24, color: "#1A2333" }}>{promedio}</div>
-      <div style={{ position: "relative", fontFamily: "var(--mono-font)", letterSpacing: ".05em", fontSize: 16, color: "#3A4356", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{nombre}</div>
+      <div style={{ position: "relative", fontFamily: "var(--mono-font)", letterSpacing: ".05em", fontWeight: 700, fontSize: 28, color: "#1A2333" }}>{promedio}</div>
+      <div style={{ position: "relative", fontFamily: "var(--mono-font)", letterSpacing: ".05em", fontSize: 19, color: "#3A4356", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{nombre}</div>
     </div>
   );
 }
@@ -173,8 +173,8 @@ export function BurbujaCine({ reduced, part }) {
         <div style={{ position: "absolute", inset: 20, transform: "rotateX(7deg)", transformOrigin: "50% 0%" }}>
           {table.map((r) => (
             <div key={r.nombre + r.promedio + r.from + (r.slot ?? "")} className="neo" style={{ position: "absolute", top: r.y, left: 0, right: 0, height: ROW_H - 8, display: "flex", alignItems: "center", gap: 12, padding: "0 16px", background: r.bg, border: r.border }}>
-              <span style={{ fontFamily: "var(--mono-font)", letterSpacing: ".05em", fontSize: 21, flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.nombre}</span>
-              <span style={{ fontFamily: "var(--mono-font)", letterSpacing: ".05em", fontWeight: 700, fontSize: 24, background: "#F4F6FA", borderRadius: 8, padding: "2px 12px" }}>{r.promedio}</span>
+              <span style={{ fontFamily: "var(--mono-font)", letterSpacing: ".05em", fontSize: 25, flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.nombre}</span>
+              <span style={{ fontFamily: "var(--mono-font)", letterSpacing: ".05em", fontWeight: 700, fontSize: 28, background: "#F4F6FA", borderRadius: 8, padding: "2px 12px" }}>{r.promedio}</span>
             </div>
           ))}
         </div>
@@ -239,10 +239,10 @@ export function BurbujaCine({ reduced, part }) {
           <div style={{ position: "absolute", inset: 0, pointerEvents: "none", background: "linear-gradient(#fff 0%, transparent 12%, transparent 88%, #fff 100%), linear-gradient(90deg, #fff 0%, transparent 8%, transparent 92%, #fff 100%)" }} />
         </div>
         <div className="neo" style={{ padding: 16 }}>
-          <p style={{ margin: "0 0 8px", fontWeight: 800, fontFamily: "var(--title-font)", fontSize: 24, letterSpacing: 1 }}>{capTitle}</p>
-          <p style={{ margin: 0, color: "#1A2333", fontSize: 21 }}>{capText}</p>
+          <p style={{ margin: "0 0 8px", fontWeight: 800, fontFamily: "var(--title-font)", fontSize: 29, letterSpacing: 1 }}>{capTitle}</p>
+          <p style={{ margin: 0, color: "#1A2333", fontSize: 25 }}>{capText}</p>
           {legend && (
-            <div style={{ display: "flex", gap: 14, marginTop: 12, fontSize: 18, flexWrap: "wrap" }}>
+            <div style={{ display: "flex", gap: 14, marginTop: 12, fontSize: 21, flexWrap: "wrap" }}>
               <span><span style={{ display: "inline-block", width: 14, height: 14, borderRadius: 4, background: "#fff", border: "2px solid #D9DEE7", marginRight: 6 }} />Resto (100)</span>
               <span><span style={{ display: "inline-block", width: 14, height: 14, borderRadius: 4, background: "#2F6BFF", marginRight: 6 }} />Tercio superior ({Math.floor(N / 3)})</span>
               <span><span style={{ display: "inline-block", width: 14, height: 14, borderRadius: 4, background: "#FFB020", marginRight: 6 }} />Quinto superior ({Math.floor(N / 5)})</span>

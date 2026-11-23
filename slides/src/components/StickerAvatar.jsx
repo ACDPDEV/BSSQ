@@ -77,34 +77,34 @@ function Glasses({ color }) {
   );
 }
 export default function StickerAvatar({ member }) {
-  const { key, skin, hair, hairStyle, sweater, glasses, squint, scarf } = member;
   return (
-    <svg viewBox="0 0 120 148" style={{ width: "100%", height: "auto", display: "block", overflow: "visible" }} role="img" aria-label={member.name}>
-      <ellipse cx="60" cy="74" rx="55" ry="68" fill="#fff" />
-      {hairStyle === "long" && <Hair style="long" color={hair} />}
-      <path d="M32 148 Q32 116 60 116 Q88 116 88 148 Z" fill={sweater} />
-      {scarf && <path d="M36 126 Q60 136 84 126 L84 136 Q60 146 36 136 Z" fill={scarf} />}
-      <rect x="52" y="94" width="16" height="16" rx="6" fill={skin} />
-      <circle cx="25" cy="64" r="7" fill={skin} />
-      <circle cx="95" cy="64" r="7" fill={skin} />
-      <ellipse cx="60" cy="62" rx="36" ry="38" fill={skin} />
-      {hairStyle !== "long" && <Hair style={hairStyle} color={hair} />}
-      {hairStyle === "long" && (
-        <path d="M26 58 Q26 30 60 28 Q94 30 94 58 Q90 44 80 40 Q60 34 40 40 Q30 44 26 58 Z" fill={hair} />
-      )}
-      <Eyes squint={squint} />
-      {glasses && <Glasses color={glasses} />}
-      <ellipse cx="38" cy="72" rx="6" ry="4" fill={FACE.blush} opacity="0.65" />
-      <ellipse cx="82" cy="72" rx="6" ry="4" fill={FACE.blush} opacity="0.65" />
-      <path d="M52 78 Q60 84 68 78" stroke={FACE.smile} strokeWidth="3" fill="none" strokeLinecap="round" />
-    </svg>
+    <div
+      title={member.name}
+      style={{
+        width: "100%",
+        aspectRatio: "1",
+        borderRadius: "50%",
+        background: member.sweater || "#2F6BFF",
+        color: "#fff",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontFamily: "var(--title-font)",
+        fontWeight: 800,
+        fontSize: "1.6em",
+        border: "3px solid #fff",
+        boxSizing: "border-box",
+      }}
+    >
+      {member.short.charAt(0)}
+    </div>
   );
 }
 export const MEMBERS = [
   { key: "aldair", name: "Colona Cahuana Anilton Aldair", short: "Aldair", skin: "#B57A45", hair: "#191919", hairStyle: "sidepart", sweater: "#2F6BFF" },
   { key: "ahilton", name: "Díaz Pisfil Ahilton César", short: "Ahilton", skin: "#9C6B3C", hair: "#141414", hairStyle: "curly", sweater: "#FFB020" },
   { key: "renzo", name: "Gamboa Valderrama Renzo Moises", short: "Renzo", skin: "#C08A55", hair: "#1C1C1C", hairStyle: "fringe", sweater: "#22C39A" },
-  { key: "bremner", name: "López Valverde Bemner Starlyn", short: "Bremner", skin: "#D9A066", hair: "#232323", hairStyle: "crop", sweater: "#C9BFA8", glasses: "#2B2B33", scarf: "#B9C2CF" },
+  { key: "starlyn", name: "López Valverde Starlyn", short: "Starlyn", skin: "#D9A066", hair: "#232323", hairStyle: "crop", sweater: "#C9BFA8", glasses: "#2B2B33", scarf: "#B9C2CF" },
   { key: "azumi", name: "Méndez Gutierrez Azumi Lindsay", short: "Azumi", skin: "#A06A35", hair: "#26232B", hairStyle: "long", sweater: "#3A4A7C", glasses: "#B9A7E6" },
   { key: "abraham", name: "Polonio Velásquez, Abraham Antero", short: "Abraham", skin: "#E8B88A", hair: "#181818", hairStyle: "crop", sweater: "#E05D5D", squint: true },
 ];

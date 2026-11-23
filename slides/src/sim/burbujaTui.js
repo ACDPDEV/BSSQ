@@ -74,6 +74,27 @@ export function createTui(variant) {
     else for (let p = n - quinto; p < n; p++) out.push(`  - ${S.datos[p].nombre} | ${fmt(S.datos[p].promedio)}`);
     return out;
   };
+  const insertarDemo = () => {
+    const NOM = ["Ana", "Bruno", "Carla", "Diego", "Elena", "Fabio", "Gaby", "Hugo", "Iris", "Julio", "Karen", "Luis"];
+    const APE = ["Torres", "Quispe", "Ramos", "Flores", "Vargas", "Castillo", "Mendoza", "Aguilar", "Rios", "Paredes", "Soto", "Chavez"];
+    const usados = new Set();
+    const arr = [];
+    while (arr.length < 10) {
+      const nombre = `${NOM[Math.floor(Math.random() * NOM.length)]} ${APE[Math.floor(Math.random() * APE.length)]}`;
+      if (usados.has(nombre)) continue;
+      usados.add(nombre);
+      const codigo = String(1 + Math.floor(Math.random() * 9)) + Array.from({ length: 9 }, () => Math.floor(Math.random() * 10)).join("");
+      const promedio = 6 + Math.floor(Math.random() * 15);
+      arr.push({ nombre, codigo, promedio });
+    }
+    arr.sort((x, y) => x.promedio - y.promedio);
+    [arr[1], arr[3]] = [arr[3], arr[1]];
+    [arr[6], arr[8]] = [arr[8], arr[6]];
+    const room = isLista ? arr.length : Math.max(0, MAX - S.datos.length);
+    const add = arr.slice(0, room);
+    for (const e of add) S.datos.push(e);
+    return add.length;
+  };
   const ordenar = () => {
     const a = S.datos;
     if (isLista) {
@@ -257,6 +278,13 @@ export function createTui(variant) {
       }
       case "MENU": {
         push(echo);
+        if (linea === "p" || linea === "P") {
+          insertarDemo();
+          say("Datos de prueba insertados.");
+          push(...detalle());
+          pausa(() => menu());
+          break;
+        }
         const v = parseEntero(linea);
         if (v === null) {
           S.prompt = "Numero invalido, intente de nuevo: ";

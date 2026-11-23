@@ -3,11 +3,12 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { TEAM } from "../data/deck.js";
 import StickerAvatar from "./StickerAvatar.jsx";
+import SpeakerBadge from "./SpeakerBadge.jsx";
 import DataLane from "./DataLane.jsx";
 const SHOW_LANE = false;
 import Sankey from "./Sankey.jsx";
 const Bubbles = lazy(() => import("./Bubbles.jsx"));
-export default function CoverTeam({ full }) {
+export default function CoverTeam({ full, speaker }) {
   const root = useRef(null);
   const logoRef = useRef(null);
   useGSAP(() => {
@@ -45,6 +46,7 @@ export default function CoverTeam({ full }) {
     : { padding: 40, display: "grid", gridTemplateColumns: "1.25fr 0.75fr", gridTemplateRows: "1fr", gap: 24, position: "relative", overflow: "hidden" };
   return (
     <div ref={root} className={full ? "" : "neo"} style={wrap}>
+      <SpeakerBadge name={speaker} light />
       <svg aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}>
         <defs>
           <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">

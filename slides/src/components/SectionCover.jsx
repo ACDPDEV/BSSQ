@@ -1,4 +1,7 @@
 import { useRef, lazy, Suspense } from "react";
+import { TEAM } from "../data/deck.js";
+import StickerAvatar from "./StickerAvatar.jsx";
+import SpeakerBadge from "./SpeakerBadge.jsx";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 const JellyNumbers = lazy(() => import("./JellyNumbers.jsx"));
@@ -14,7 +17,8 @@ const GRAPHICS = {
   "portada-pilas": RobotArm,
   "portada-colas": Conveyor,
 };
-export default function SectionCover({ section, full }) {
+export default function SectionCover({ section, full, speaker }) {
+  const who = speaker || section.speaker;
   const root = useRef(null);
   useGSAP(() => {
     gsap.fromTo(".cover-anim",
@@ -27,6 +31,7 @@ export default function SectionCover({ section, full }) {
     : { padding: 40 };
   return (
     <div ref={root} className={full ? "" : "neo"} style={wrap}>
+      <SpeakerBadge name={who} light />
       <svg aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}>
         <defs>
           <pattern id="scdots" width="28" height="28" patternUnits="userSpaceOnUse">
@@ -61,10 +66,21 @@ export default function SectionCover({ section, full }) {
         </g>
       </svg>
       <div style={{ alignSelf: "end", position: "relative", zIndex: 1 }}>
-        <p className="cover-anim" style={{ color: "#5B6B82" }}>{section.topic}</p>
+        <p className="cover-anim" style={{ color: "#5B6B82", fontSize: 20 }}>{section.topic}</p>
         <h1 className="cover-anim" style={{ fontSize: "clamp(64px,9vw,150px)", lineHeight: 0.96, color: "#1A2333", fontWeight: 800 }}>{section.title}</h1>
-        <p className="cover-anim" style={{ marginTop: 16, maxWidth: 520, color: "#1A2333", fontSize: 19 }}>{BLURBS[section.id]}</p>
-        <p className="cover-anim" style={{ marginTop: 18, color: "#5B6B82", fontSize: 17 }}>Expone: (por definir)</p>
+        <p className="cover-anim" style={{ marginTop: 16, maxWidth: 560, color: "#1A2333", fontSize: 22 }}>{BLURBS[section.id]}</p>
+        <div className="cover-anim" style={{ marginTop: 18, display: "flex", alignItems: "center", gap: 14 }}>
+          <div style={{ display: "flex", alignItems: "flex-end", gap: 8 }}>
+            {TEAM.map((m) => (
+              <div key={m.key} title={m.name} style={{ width: 44, textAlign: "center" }}>
+                <StickerAvatar member={m} />
+                <div style={{ fontFamily: "var(--body-font)", fontSize: 13.5, color: "#1A2333" }}>{m.short}</div>
+              </div>
+            ))}
+          </div>
+          <img src="/logo-unt.png" alt="UNT" width="54" height="54" style={{ width: 54, height: "auto", flexShrink: 0 }} />
+        </div>
+        <p className="cover-anim" style={{ marginTop: 14, color: "#5B6B82", fontSize: 20 }}>Expone: {who || "—"}</p>
       </div>
       <div className="cover-anim" style={{ position: "absolute", inset: 0, zIndex: 0 }}>
         {Graphic && (

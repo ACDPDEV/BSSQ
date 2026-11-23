@@ -4,9 +4,22 @@ import SectionCover from "./SectionCover.jsx";
 import ProblemVideo from "./ProblemVideo.jsx";
 import TerminalDebugger from "./TerminalDebugger.jsx";
 import CompareTable from "./CompareTable.jsx";
+import OrdenIntro from "./OrdenIntro.jsx";
+import Cierre from "./Cierre.jsx";
+import Gracias from "./Gracias.jsx";
+import Propuesta from "./Propuesta.jsx";
 import SlideShell from "./SlideShell.jsx";
-import { SECTIONS } from "../data/deck.js";
+import SpeakerBadge from "./SpeakerBadge.jsx";
+import { SECTIONS as ALL } from "../data/deck.js";
 import { ExitWipe } from "./ColasCine.jsx";
+const TOPIC = (() => {
+  try {
+    const p = window.location.pathname.replace(/\/+$/, "");
+    if (p === "/burbuja" || p === "/pilas" || p === "/colas") return p.slice(1);
+  } catch { /* ignore */ }
+  return null;
+})();
+const SECTIONS = TOPIC ? ALL.filter((x) => x.id === `portada-${TOPIC}` || x.id.startsWith(`${TOPIC}-`)) : ALL;
 export default function Deck() {
   const [idx, setIdx] = useState(() => {
     try {
@@ -76,12 +89,16 @@ export default function Deck() {
   return (
     <div style={{ height: "100svh", width: "100vw", background: "#FFFFFF", overflow: "hidden", display: "flex" }}>
       <span aria-live="polite" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{idx + 1} de {total}</span>
-      <div key={s.flow || idx} className={phase === "out" ? "deck-out" : "deck-in"} style={{ flex: 1, minHeight: 0, display: "flex" }}>
-        {s.kind === "team" && <CoverTeam full />}
-        {s.kind === "cover" && <SectionCover section={s} full />}
-        {s.kind === "problem" && <SlideShell eyebrow={s.topic} title={s.title} full><ProblemVideo section={s} part={s.part || 1} /></SlideShell>}
-        {s.kind === "terminal" && <SlideShell eyebrow={s.topic} title={s.title} full><TerminalDebugger variant={s.id === "burbuja-listas" ? "lista" : s.id === "burbuja-arreglos" ? "arreglo" : s.id === "pilas-algoritmo" ? "pila-arreglo" : s.id === "colas-algoritmo" ? "cola-arreglo" : null} /></SlideShell>}
-        {s.kind === "compare" && <SlideShell eyebrow={s.topic} title={s.title} full><CompareTable section={s} /></SlideShell>}
+      <div key={s.flow || idx} className={phase === "out" ? "deck-out" : "deck-in"} style={{ flex: 1, minHeight: 0, display: "flex", position: "relative" }}>
+        {s.kind === "team" && <CoverTeam full speaker={s.speaker} />}
+        {s.kind === "cover" && <SectionCover section={s} full speaker={s.speaker} />}
+        {s.kind === "problem" && <SlideShell eyebrow={s.topic} title={s.title} full speaker={s.speaker}><ProblemVideo section={s} part={s.part || 1} /></SlideShell>}
+        {s.kind === "terminal" && <SlideShell eyebrow={s.topic} title={s.title} full speaker={s.speaker}><TerminalDebugger variant={s.id === "burbuja-listas" ? "lista" : s.id === "burbuja-arreglos" ? "arreglo" : s.id === "pilas-algoritmo" ? "pila-arreglo" : s.id === "colas-algoritmo" ? "cola-arreglo" : null} /></SlideShell>}
+        {s.kind === "compare" && <SlideShell eyebrow={s.topic} title={s.title} full speaker={s.speaker}><CompareTable section={s} /></SlideShell>}
+        {s.kind === "intro" && <SlideShell eyebrow={s.topic} title={s.title} full speaker={s.speaker}><OrdenIntro variant={s.variant} /></SlideShell>}
+        {s.kind === "cierre" && s.variant === "gracias" && <><SpeakerBadge name={s.speaker} light /><Gracias /></>}
+        {s.kind === "cierre" && s.variant === "propuesta" && <SlideShell eyebrow={s.topic} title={s.title} full speaker={s.speaker}><Propuesta /></SlideShell>}
+        {s.kind === "cierre" && s.variant !== "gracias" && s.variant !== "propuesta" && <SlideShell eyebrow={s.topic} title={s.title} full speaker={s.speaker}><Cierre variant={s.variant} /></SlideShell>}
       </div>
       {wipe && <ExitWipe />}
     </div>

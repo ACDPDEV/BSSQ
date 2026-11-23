@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "postbuild": "mkdir -p dist/burbuja dist/pilas dist/colas && cp dist/index.html dist/burbuja/index.html && cp dist/index.html dist/pilas/index.html && cp dist/index.html dist/colas/index.html",
     "lint": "oxlint",
     "preview": "vite preview"
   },
