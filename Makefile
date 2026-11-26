@@ -1,14 +1,19 @@
 CXX := g++
 CXXFLAGS := -std=c++17 -Wall -Wextra -Wpedantic
 
-HEADERS := burbuja/arreglo/base.h burbuja/arreglo/operaciones.h burbuja/lista/base.h burbuja/lista/operaciones.h pila-cola/arreglo/pila/base.h pila-cola/arreglo/pila/operaciones.h pila-cola/arreglo/cola/base.h pila-cola/arreglo/cola/operaciones.h pila-cola/lista/pila/base.h pila-cola/lista/pila/operaciones.h pila-cola/lista/cola/base.h pila-cola/lista/cola/operaciones.h
+HEADERS := burbuja/arreglo/base.h burbuja/arreglo/operaciones.h burbuja/lista/base.h burbuja/lista/operaciones.h pila-cola/arreglo/pila/base.h pila-cola/arreglo/pila/operaciones.h pila-cola/arreglo/cola/base.h pila-cola/arreglo/cola/operaciones.h pila-cola/lista/pila/base.h pila-cola/lista/pila/operaciones.h pila-cola/lista/cola/base.h pila-cola/lista/cola/operaciones.h arbol/avl/base.h arbol/avl/operaciones.h
 
 TUI_BURBUJA := build/tui_burbuja_arreglo build/tui_burbuja_lista
 TUI_PILACOLA := build/tui_pilacola_arreglo build/tui_pilacola_lista
+TUI_AVL := build/tui_avl
 
 all: check tui
 
-tui: $(TUI_BURBUJA) $(TUI_PILACOLA)
+tui: $(TUI_BURBUJA) $(TUI_PILACOLA) $(TUI_AVL)
+
+build/tui_avl: arbol/avl/main.cpp arbol/vista.h arbol/avl/base.h arbol/avl/operaciones.h
+	mkdir -p build
+	$(CXX) $(CXXFLAGS) -I. arbol/avl/main.cpp -o build/tui_avl
 
 build/tui_burbuja_arreglo: burbuja/arreglo/main.cpp burbuja/vista.h burbuja/arreglo/base.h burbuja/arreglo/operaciones.h burbuja/lista/base.h burbuja/lista/operaciones.h
 	mkdir -p build
