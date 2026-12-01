@@ -1,7 +1,13 @@
 #pragma once
+#include <array>
 #include <cstdlib>
 #include <iostream>
 #include <string>
+#include <vector>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 #include "avl/base.h"
 #include "avl/operaciones.h"
 
@@ -19,23 +25,85 @@ inline bool hay_terminal() {
 inline void limpiar_pantalla() {
   if (!hay_terminal()) return;
 #ifdef _WIN32
-  std::system("cls");
+  (void)std::system("cls");
 #else
-  std::system("clear");
+  (void)std::system("clear");
 #endif
 }
 
+inline void configurar_unicode() {
+#ifdef _WIN32
+  SetConsoleOutputCP(CP_UTF8);
+  SetConsoleCP(CP_UTF8);
+#endif
+}
+
+inline std::string repetir(const std::string& pieza, std::string::size_type veces) {
+  std::string salida;
+  for (std::string::size_type k = 0; k < veces; ++k) salida += pieza;
+  return salida;
+}
+
 inline void mostrar_titulo(const std::string& texto) {
-  std::string borde(texto.size() + 4, '#');
   std::cout << '\n';
-  std::cout << borde << '\n';
-  std::cout << "# " << texto << " #" << '\n';
-  std::cout << borde << '\n';
+  std::cout << "\u250c" << repetir("\u2500", texto.size() + 2) << "\u2510" << '\n';
+  std::cout << "\u2502 " << texto << " \u2502" << '\n';
+  std::cout << "\u2514" << repetir("\u2500", texto.size() + 2) << "\u2518" << '\n';
 }
 
 inline void mostrar_seccion(const std::string& texto) {
-  std::cout << "# " << texto << '\n';
-  std::cout << "# " << std::string(texto.size(), '-') << '\n';
+  std::cout << "\u2502 " << texto << '\n';
+  std::cout << "\u2502 " << repetir("\u2500", texto.size()) << '\n';
+}
+
+inline std::string rellenar(const std::string& texto, std::string::size_type ancho) {
+  if (texto.size() >= ancho) return texto;
+  return texto + std::string(ancho - texto.size(), ' ');
+}
+
+inline void borde_tabla(const std::string& izq, const std::string& medio, const std::string& der,
+                         const std::vector<std::string::size_type>& anchos) {
+  std::cout << "  " << izq;
+  for (std::size_t i = 0; i < anchos.size(); ++i) {
+    if (i > 0) std::cout << medio;
+    std::cout << repetir("\u2500", anchos[i] + 2);
+  }
+  std::cout << der << '\n';
+}
+
+inline void fila_tabla(const std::vector<std::string>& celdas,
+                        const std::vector<std::string::size_type>& anchos) {
+  std::cout << "  \u2502";
+  for (std::size_t i = 0; i < celdas.size(); ++i) {
+    std::cout << " " << rellenar(celdas[i], anchos[i]) << " \u2502";
+  }
+  std::cout << '\n';
+}
+
+inline void caja_texto(const std::string& texto) {
+  std::vector<std::string::size_type> anchos{texto.size()};
+  borde_tabla("\u250c", "\u252c", "\u2510", anchos);
+  fila_tabla({texto}, anchos);
+  borde_tabla("\u2514", "\u2534", "\u2518", anchos);
+}
+
+inline void tabla(const std::vector<std::string>& cabecera,
+                  const std::vector<std::vector<std::string>>& filas) {
+  if (cabecera.empty()) return;
+  std::vector<std::string::size_type> anchos(cabecera.size(), 0);
+  for (std::size_t c = 0; c < cabecera.size(); ++c) anchos[c] = cabecera[c].size();
+  for (const auto& fila : filas) {
+    for (std::size_t c = 0; c < fila.size() && c < anchos.size(); ++c) {
+      if (fila[c].size() > anchos[c]) anchos[c] = fila[c].size();
+    }
+  }
+  borde_tabla("\u250c", "\u252c", "\u2510", anchos);
+  fila_tabla(cabecera, anchos);
+  if (!filas.empty()) {
+    borde_tabla("\u251c", "\u253c", "\u2524", anchos);
+    for (const auto& fila : filas) fila_tabla(fila, anchos);
+  }
+  borde_tabla("\u2514", "\u2534", "\u2518", anchos);
 }
 
 inline void pausa_menu() {
@@ -131,10 +199,7 @@ inline bool pedir_estudiante(avl::Estudiante& estudiante) {
     std::string codigo;
     if (!leer_linea(codigo)) return false;
     if (codigo_valido(codigo)) {
-      for (unsigned casilla = 0; casilla < 10; ++casilla) {
-        estudiante.codigo[casilla] = codigo[casilla];
-      }
-      estudiante.codigo[10] = '\0';
+      estudiante.codigo = codigo;
       break;
     }
     std::cout << "Codigo invalido." << '\n';
@@ -186,49 +251,81 @@ inline unsigned contar_nodos(avl::Nodo* nodo) {
   return 1 + contar_nodos(nodo->izq) + contar_nodos(nodo->der);
 }
 
+inline void fila_estudiante(std::vector<std::vector<std::string>>& filas, const avl::Estudiante& e) {
+  filas.push_back({e.nombre, e.codigo, e.facultad, e.escuela, std::to_string(e.ciclo)});
+}
+
 inline void detalle(const avl::Estudiante& estudiante) {
-  std::cout << estudiante.nombre << " | " << estudiante.codigo << " | " << estudiante.facultad << " | " << estudiante.escuela << " | " << estudiante.ciclo << '\n';
+  std::vector<std::vector<std::string>> filas;
+  fila_estudiante(filas, estudiante);
+  tabla({"Nombre", "Codigo", "Facultad", "Escuela", "Ciclo"}, filas);
+}
+
+inline void recoger_inorden(avl::Nodo* nodo, std::vector<avl::Estudiante>& salida) {
+  if (nodo == nullptr) return;
+  recoger_inorden(nodo->izq, salida);
+  salida.push_back(nodo->valor);
+  recoger_inorden(nodo->der, salida);
 }
 
 inline void mostrar_inorden(avl::Nodo* nodo) {
+  if (nodo == nullptr) {
+    caja_texto("Arbol vacio");
+    return;
+  }
+  std::vector<avl::Estudiante> lista;
+  recoger_inorden(nodo, lista);
+  std::vector<std::vector<std::string>> filas;
+  for (const auto& e : lista) fila_estudiante(filas, e);
+  tabla({"Nombre", "Codigo", "Facultad", "Escuela", "Ciclo"}, filas);
+}
+
+inline void mostrar_arbol_90(avl::Nodo* nodo, int nivel) {
   if (nodo == nullptr) return;
-  mostrar_inorden(nodo->izq);
+  mostrar_arbol_90(nodo->der, nivel + 1);
   std::cout << "  ";
-  detalle(nodo->valor);
-  mostrar_inorden(nodo->der);
+  for (int i = 0; i < nivel; ++i) std::cout << "    ";
+  std::cout << nodo->valor.nombre << '\n';
+  mostrar_arbol_90(nodo->izq, nivel + 1);
+}
+
+inline void mostrar_arbol_90(const avl::Arbol& arbol) {
+  if (arbol.raiz == nullptr) {
+    caja_texto("Arbol vacio");
+    return;
+  }
+  mostrar_arbol_90(arbol.raiz, 0);
 }
 
 inline void mostrar_inorden(const avl::Arbol& arbol) {
-  if (arbol.raiz == nullptr) {
-    std::cout << "  Arbol vacio." << '\n';
-    return;
-  }
   mostrar_inorden(arbol.raiz);
 }
 
-inline void previa_en_orden(avl::Nodo* nodo, unsigned limite, unsigned& mostrados) {
-  if (nodo == nullptr) return;
-  if (mostrados >= limite) return;
-  previa_en_orden(nodo->izq, limite, mostrados);
-  if (mostrados >= limite) return;
-  if (mostrados > 0) std::cout << ", ";
-  std::cout << nodo->valor.nombre;
-  ++mostrados;
-  if (mostrados >= limite) return;
-  previa_en_orden(nodo->der, limite, mostrados);
+inline void recoger_previa(avl::Nodo* nodo, std::vector<std::string>& nombres, unsigned limite) {
+  if (nodo == nullptr || nombres.size() >= limite) return;
+  recoger_previa(nodo->izq, nombres, limite);
+  if (nombres.size() >= limite) return;
+  nombres.push_back(nodo->valor.nombre);
+  if (nombres.size() >= limite) return;
+  recoger_previa(nodo->der, nombres, limite);
 }
 
 inline void mostrar_previa(const avl::Arbol& arbol) {
   unsigned total = contar_nodos(arbol.raiz);
-  std::cout << "  Estudiantes [" << total << "]: ";
+  std::cout << "  Estudiantes [" << total << "]" << '\n';
   if (total == 0) {
-    std::cout << "vacio";
-  } else {
-    unsigned mostrados = 0;
-    previa_en_orden(arbol.raiz, 6, mostrados);
-    if (total > 6) std::cout << "...";
+    caja_texto("vacio");
+    return;
   }
-  std::cout << '\n';
+  std::vector<std::string> nombres;
+  recoger_previa(arbol.raiz, nombres, 6);
+  std::vector<std::vector<std::string>> filas;
+  for (std::size_t i = 0; i < nombres.size(); ++i) {
+    filas.push_back({std::to_string(i), nombres[i]});
+  }
+  tabla({"#", "Nombre"}, filas);
+  if (total > nombres.size()) std::cout << "  ... (" << (total - nombres.size()) << " mas)" << '\n';
+  mostrar_arbol_90(arbol.raiz, 0);
 }
 
 }

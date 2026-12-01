@@ -5,35 +5,16 @@
 
 namespace avl {
 
-inline int comparar_string(const std::string& a, const std::string& b) {
-  std::size_t n = a.size();
-  std::size_t m = b.size();
-  std::size_t limite = n;
-  if (limite > m) {
-    limite = m;
-  }
-  for (std::size_t i = 0; i != limite; ++i) {
-    unsigned char ca = (unsigned char)(a[i]);
-    unsigned char cb = (unsigned char)(b[i]);
-    if (ca != cb) {
-      if (ca > cb) {
-        return 1;
-      }
-      return -1;
-    }
-  }
-  if (n != m) {
-    if (n > m) {
-      return 1;
-    }
-    return -1;
-  }
+inline int comparar_texto(const std::string& primero, const std::string& segundo) {
+  int resultado = primero.compare(segundo);
+  if (resultado < 0) return -1;
+  if (resultado > 0) return 1;
   return 0;
 }
 
 inline int altura_nodo(Nodo* nodo) {
   if (nodo == nullptr) {
-    return 0;
+    return -1;
   }
   return nodo->altura;
 }
@@ -49,39 +30,39 @@ inline void actualizar_altura(Nodo* nodo) {
   if (nodo == nullptr) {
     return;
   }
-  int hi = altura_nodo(nodo->izq);
-  int hd = altura_nodo(nodo->der);
-  int mayor = hi;
-  if (hd > mayor) {
-    mayor = hd;
+  int altura_izquierda = altura_nodo(nodo->izq);
+  int altura_derecha = altura_nodo(nodo->der);
+  int mayor_altura = altura_izquierda;
+  if (altura_derecha > mayor_altura) {
+    mayor_altura = altura_derecha;
   }
-  nodo->altura = mayor + 1;
+  nodo->altura = mayor_altura + 1;
 }
 
 inline Nodo* rotar_derecha(Nodo* nodo) {
   if (nodo == nullptr || nodo->izq == nullptr) {
     return nodo;
   }
-  Nodo* x = nodo->izq;
-  Nodo* t = x->der;
-  x->der = nodo;
-  nodo->izq = t;
+  Nodo* pivote = nodo->izq;
+  Nodo* intermedio = pivote->der;
+  pivote->der = nodo;
+  nodo->izq = intermedio;
   actualizar_altura(nodo);
-  actualizar_altura(x);
-  return x;
+  actualizar_altura(pivote);
+  return pivote;
 }
 
 inline Nodo* rotar_izquierda(Nodo* nodo) {
   if (nodo == nullptr || nodo->der == nullptr) {
     return nodo;
   }
-  Nodo* x = nodo->der;
-  Nodo* t = x->izq;
-  x->izq = nodo;
-  nodo->der = t;
+  Nodo* pivote = nodo->der;
+  Nodo* intermedio = pivote->izq;
+  pivote->izq = nodo;
+  nodo->der = intermedio;
   actualizar_altura(nodo);
-  actualizar_altura(x);
-  return x;
+  actualizar_altura(pivote);
+  return pivote;
 }
 
 inline Nodo* balancear(Nodo* nodo) {
@@ -89,14 +70,14 @@ inline Nodo* balancear(Nodo* nodo) {
     return nullptr;
   }
   actualizar_altura(nodo);
-  int fb = factor_equilibrio(nodo);
-  if (fb > 1) {
+  int desequilibrio = factor_equilibrio(nodo);
+  if (desequilibrio > 1) {
     if (factor_equilibrio(nodo->izq) < 0) {
       nodo->izq = rotar_izquierda(nodo->izq);
     }
     return rotar_derecha(nodo);
   }
-  if (fb < -1) {
+  if (desequilibrio < -1) {
     if (factor_equilibrio(nodo->der) > 0) {
       nodo->der = rotar_derecha(nodo->der);
     }
@@ -113,7 +94,7 @@ inline Nodo* crear_nodo(const Estudiante& valor) {
   nodo->valor = valor;
   nodo->izq = nullptr;
   nodo->der = nullptr;
-  nodo->altura = 1;
+  nodo->altura = 0;
   return nodo;
 }
 
@@ -135,12 +116,12 @@ inline Nodo* insertar_nodo(Nodo* nodo, const Estudiante& valor, bool& insertado)
     insertado = true;
     return nuevo;
   }
-  int cmp = comparar_string(valor.nombre, nodo->valor.nombre);
-  if (cmp == 0) {
+  int comparacion = comparar_texto(valor.nombre, nodo->valor.nombre);
+  if (comparacion == 0) {
     insertado = false;
     return nodo;
   }
-  if (cmp < 0) {
+  if (comparacion < 0) {
     nodo->izq = insertar_nodo(nodo->izq, valor, insertado);
   } else {
     nodo->der = insertar_nodo(nodo->der, valor, insertado);
@@ -160,11 +141,11 @@ inline bool insertar(Arbol& arbol, const Estudiante& valor) {
 inline Nodo* buscar_por_nombre(Arbol& arbol, const std::string& nombre) {
   Nodo* actual = arbol.raiz;
   while (actual != nullptr) {
-    int cmp = comparar_string(nombre, actual->valor.nombre);
-    if (cmp == 0) {
+    int comparacion = comparar_texto(nombre, actual->valor.nombre);
+    if (comparacion == 0) {
       return actual;
     }
-    if (cmp < 0) {
+    if (comparacion < 0) {
       actual = actual->izq;
     } else {
       actual = actual->der;
@@ -178,15 +159,15 @@ inline Nodo* eliminar_nodo(Nodo* nodo, const std::string& nombre, bool& eliminad
     eliminado = false;
     return nullptr;
   }
-  int cmp = comparar_string(nombre, nodo->valor.nombre);
-  if (cmp < 0) {
+  int comparacion = comparar_texto(nombre, nodo->valor.nombre);
+  if (comparacion < 0) {
     nodo->izq = eliminar_nodo(nodo->izq, nombre, eliminado);
     if (!eliminado) {
       return nodo;
     }
     return balancear(nodo);
   }
-  if (cmp > 0) {
+  if (comparacion > 0) {
     nodo->der = eliminar_nodo(nodo->der, nombre, eliminado);
     if (!eliminado) {
       return nodo;
@@ -204,10 +185,10 @@ inline Nodo* eliminar_nodo(Nodo* nodo, const std::string& nombre, bool& eliminad
     delete nodo;
     return izq;
   }
-  Nodo* suc = minimo_nodo(nodo->der);
-  nodo->valor = suc->valor;
-  bool aux = false;
-  nodo->der = eliminar_nodo(nodo->der, suc->valor.nombre, aux);
+  Nodo* sucesor = minimo_nodo(nodo->der);
+  nodo->valor = sucesor->valor;
+  bool eliminado_sucesor = false;
+  nodo->der = eliminar_nodo(nodo->der, sucesor->valor.nombre, eliminado_sucesor);
   return balancear(nodo);
 }
 

@@ -1,7 +1,13 @@
 #pragma once
+#include <array>
 #include <cstdlib>
 #include <iostream>
 #include <string>
+#include <vector>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 #include "arreglo/pila/base.h"
 #include "arreglo/pila/operaciones.h"
 #include "arreglo/cola/base.h"
@@ -25,23 +31,35 @@ inline bool hay_terminal() {
 inline void limpiar_pantalla() {
   if (!hay_terminal()) return;
 #ifdef _WIN32
-  std::system("cls");
+  (void)std::system("cls");
 #else
-  std::system("clear");
+  (void)std::system("clear");
 #endif
 }
 
+inline void configurar_unicode() {
+#ifdef _WIN32
+  SetConsoleOutputCP(CP_UTF8);
+  SetConsoleCP(CP_UTF8);
+#endif
+}
+
+inline std::string repetir(const std::string& pieza, std::string::size_type veces) {
+  std::string salida;
+  for (std::string::size_type k = 0; k < veces; ++k) salida += pieza;
+  return salida;
+}
+
 inline void mostrar_titulo(const std::string& texto) {
-  std::string borde(texto.size() + 4, '#');
   std::cout << '\n';
-  std::cout << borde << '\n';
-  std::cout << "# " << texto << " #" << '\n';
-  std::cout << borde << '\n';
+  std::cout << "\u250c" << repetir("\u2500", texto.size() + 2) << "\u2510" << '\n';
+  std::cout << "\u2502 " << texto << " \u2502" << '\n';
+  std::cout << "\u2514" << repetir("\u2500", texto.size() + 2) << "\u2518" << '\n';
 }
 
 inline void mostrar_seccion(const std::string& texto) {
-  std::cout << "# " << texto << '\n';
-  std::cout << "# " << std::string(texto.size(), '-') << '\n';
+  std::cout << "\u2502 " << texto << '\n';
+  std::cout << "\u2502 " << repetir("\u2500", texto.size()) << '\n';
 }
 
 inline void pausa_menu() {
@@ -172,65 +190,11 @@ inline bool codigo_valido(const std::string& codigo) {
   return true;
 }
 
-struct Persona {
-  std::string nombre;
-  std::string codigo;
-};
+// Dominio vive en cada base.h (arreglo/lista x pila/cola), sin compartidos.
+// Cola: helpers genericos por forma. Matricula: overloads por backend (vector).
 
-struct Linea {
-  std::string nombre;
-  int cantidad = 0;
-};
-
-constexpr unsigned PEDIDOS_MAXIMO = 10;
-
-struct Pedido {
-  Persona persona;
-  Linea lineas[PEDIDOS_MAXIMO];
-  unsigned cantidad_lineas = 0;
-};
-
-struct DiaHora {
-  std::string dia;
-  int hora = 0;
-  int minuto = 0;
-};
-
-struct Curso {
-  int id = 0;
-  std::string nombre;
-  std::string profesor;
-  DiaHora inicio;
-  DiaHora fin;
-  int creditos = 0;
-};
-
-constexpr unsigned MATRICULA_MAXIMA = 8;
-
-struct Estado {
-  Curso cursos[MATRICULA_MAXIMA];
-  unsigned cantidad = 0;
-};
-
-struct Registro {
-  std::string accion;
-  Estado estado;
-};
-
-inline const Curso CATALOGO[8] = {
-  {1, "Matematica", "Ana Perez", {"Lunes", 8, 0}, {"Lunes", 10, 0}, 4},
-  {2, "Fisica", "Luis Gomez", {"Martes", 9, 0}, {"Martes", 11, 0}, 4},
-  {3, "Programacion", "Maria Ruiz", {"Miercoles", 10, 0}, {"Miercoles", 12, 0}, 5},
-  {4, "Historia", "Pedro Diaz", {"Jueves", 8, 0}, {"Jueves", 10, 0}, 3},
-  {5, "Quimica", "Laura Torres", {"Viernes", 9, 0}, {"Viernes", 11, 0}, 4},
-  {6, "Ingles", "Carlos Vega", {"Lunes", 14, 0}, {"Lunes", 16, 0}, 2},
-  {7, "Arte", "Rosa Lima", {"Martes", 14, 0}, {"Martes", 16, 0}, 3},
-  {8, "Musica", "Juan Paredes", {"Miercoles", 14, 0}, {"Miercoles", 16, 0}, 2}
-};
-
-inline const int CANTIDAD_CATALOGO = 8;
-
-inline bool pedir_persona(Persona& persona) {
+template <typename PersonaT>
+inline bool pedir_persona(PersonaT& persona) {
   while (true) {
     std::cout << "Nombre (solo letras): ";
     std::string nombre;
@@ -254,13 +218,14 @@ inline bool pedir_persona(Persona& persona) {
   return true;
 }
 
-inline bool pedir_linea(Linea& linea) {
+template <typename PlatoT>
+inline bool pedir_plato(PlatoT& plato) {
   while (true) {
     std::cout << "Producto (solo letras): ";
     std::string nombre;
     if (!leer_linea(nombre)) return false;
     if (solo_letras(nombre)) {
-      linea.nombre = nombre;
+      plato.nombre = nombre;
       break;
     }
     std::cout << "Nombre invalido." << '\n';
@@ -270,7 +235,7 @@ inline bool pedir_linea(Linea& linea) {
     int cantidad = 0;
     if (!leer_entero(cantidad)) return false;
     if (cantidad > 0) {
-      linea.cantidad = cantidad;
+      plato.cantidad = cantidad;
       break;
     }
     std::cout << "Cantidad invalida." << '\n';
@@ -278,175 +243,451 @@ inline bool pedir_linea(Linea& linea) {
   return true;
 }
 
-inline bool pedir_pedido(Pedido& pedido) {
+inline std::string barra_progreso(unsigned actual, unsigned total, unsigned ancho = 10) {
+  if (total == 0) total = 1;
+  if (actual > total) actual = total;
+  unsigned llenos = actual * ancho / total;
+  std::string barra = "[";
+  for (unsigned i = 0; i < ancho; ++i) barra += (i < llenos) ? "\u2588" : "\u2591";
+  barra += "]";
+  return barra;
+}
+
+template <typename PedidoT>
+inline bool pedir_pedido(PedidoT& pedido) {
   if (!pedir_persona(pedido.persona)) return false;
+  constexpr unsigned max_platos = sizeof(pedido.platos) / sizeof(pedido.platos[0]);
   int total = 0;
   while (true) {
-    std::cout << "Cantidad de lineas (1.." << PEDIDOS_MAXIMO << "): ";
+    std::cout << "Cantidad de platos (1.." << max_platos << "): ";
     if (!leer_entero(total)) return false;
-    if (total >= 1 && static_cast<unsigned>(total) <= PEDIDOS_MAXIMO) {
+    if (total >= 1 && static_cast<unsigned>(total) <= max_platos) {
       break;
     }
     std::cout << "Cantidad invalida." << '\n';
   }
-  pedido.cantidad_lineas = static_cast<unsigned>(total);
-  for (unsigned casilla = 0; casilla < pedido.cantidad_lineas; ++casilla) {
-    std::cout << '\n';
-    std::cout << "--- Linea " << (casilla + 1) << " de " << total << " ---" << '\n';
-    if (!pedir_linea(pedido.lineas[casilla])) return false;
+  pedido.cantidad_platos = static_cast<unsigned>(total);
+  bool varios = pedido.cantidad_platos > 1;
+  for (unsigned casilla = 0; casilla < pedido.cantidad_platos; ++casilla) {
+    if (varios) {
+      std::cout << '\n';
+      std::cout << "Plato " << (casilla + 1) << "/" << total << " "
+                << barra_progreso(casilla + 1, static_cast<unsigned>(total)) << '\n';
+    }
+    if (!pedir_plato(pedido.platos[casilla])) return false;
   }
   return true;
 }
 
-inline bool pedir_cantidad_inicial(int& cantidad) {
-  while (true) {
-    std::cout << "Cantidad inicial (0 para empezar vacio): ";
-    if (!leer_entero(cantidad)) return false;
-    if (cantidad >= 0) return true;
-    std::cout << "Cantidad invalida." << '\n';
-  }
-}
-
-inline bool curso_matriculado(const Estado& estado, int id) {
-  for (unsigned casilla = 0; casilla < estado.cantidad; ++casilla) {
-    if (estado.cursos[casilla].id == id) return true;
+inline bool curso_matriculado(const arreglo::pila::Estado& estado, int id) {
+  for (const auto& curso : estado.cursos) {
+    if (curso.id == id) return true;
   }
   return false;
 }
 
-inline bool agregar_curso(Estado& estado, const Curso& curso) {
-  if (estado.cantidad >= MATRICULA_MAXIMA) return false;
+inline bool curso_matriculado(const lista::pila::Estado& estado, int id) {
+  for (const auto& curso : estado.cursos) {
+    if (curso.id == id) return true;
+  }
+  return false;
+}
+
+inline bool agregar_curso(arreglo::pila::Estado& estado, const arreglo::pila::Curso& curso) {
+  if (estado.cursos.size() >= arreglo::pila::MATRICULA_MAXIMA) return false;
   if (curso_matriculado(estado, curso.id)) return false;
-  estado.cursos[estado.cantidad] = curso;
-  ++estado.cantidad;
+  estado.cursos.push_back(curso);
   return true;
 }
 
-inline bool quitar_curso_por_casilla(Estado& estado, unsigned casilla, Curso& retirado) {
-  if (casilla >= estado.cantidad) return false;
+inline bool agregar_curso(lista::pila::Estado& estado, const lista::pila::Curso& curso) {
+  if (estado.cursos.size() >= lista::pila::MATRICULA_MAXIMA) return false;
+  if (curso_matriculado(estado, curso.id)) return false;
+  estado.cursos.push_back(curso);
+  return true;
+}
+
+inline bool quitar_curso_por_casilla(arreglo::pila::Estado& estado, unsigned casilla, arreglo::pila::Curso& retirado) {
+  if (casilla >= estado.cursos.size()) return false;
   retirado = estado.cursos[casilla];
-  for (unsigned posicion = casilla + 1; posicion < estado.cantidad; ++posicion) {
-    estado.cursos[posicion - 1] = estado.cursos[posicion];
-  }
-  --estado.cantidad;
+  estado.cursos.erase(estado.cursos.begin() + casilla);
   return true;
 }
 
-inline void vaciar_estado(Estado& estado) {
-  estado.cantidad = 0;
+inline bool quitar_curso_por_casilla(lista::pila::Estado& estado, unsigned casilla, lista::pila::Curso& retirado) {
+  if (casilla >= estado.cursos.size()) return false;
+  retirado = estado.cursos[casilla];
+  estado.cursos.erase(estado.cursos.begin() + casilla);
+  return true;
 }
 
-inline void mostrar_pedido(const Pedido& pedido) {
-  std::cout << pedido.persona.nombre << " | " << pedido.persona.codigo << '\n';
-  for (unsigned casilla = 0; casilla < pedido.cantidad_lineas; ++casilla) {
-    std::cout << "  - " << pedido.lineas[casilla].nombre << " x " << pedido.lineas[casilla].cantidad << '\n';
+inline void vaciar_estado(arreglo::pila::Estado& estado) {
+  estado.cursos.clear();
+}
+
+inline void vaciar_estado(lista::pila::Estado& estado) {
+  estado.cursos.clear();
+}
+
+inline std::string dos_digitos(int valor) {
+  std::string texto = std::to_string(valor);
+  if (texto.size() < 2) texto = "0" + texto;
+  return texto;
+}
+
+inline std::string rellenar(const std::string& texto, std::string::size_type ancho) {
+  if (texto.size() >= ancho) return texto;
+  return texto + std::string(ancho - texto.size(), ' ');
+}
+
+inline void borde_tabla(const std::string& izq, const std::string& medio, const std::string& der,
+                         const std::vector<std::string::size_type>& anchos) {
+  std::cout << "  " << izq;
+  for (std::size_t i = 0; i < anchos.size(); ++i) {
+    if (i > 0) std::cout << medio;
+    std::cout << repetir("─", anchos[i] + 2);
+  }
+  std::cout << der << '\n';
+}
+
+inline void fila_tabla(const std::vector<std::string>& celdas,
+                        const std::vector<std::string::size_type>& anchos) {
+  std::cout << "  │";
+  for (std::size_t i = 0; i < celdas.size(); ++i) {
+    std::cout << " " << rellenar(celdas[i], anchos[i]) << " │";
+  }
+  std::cout << '\n';
+}
+
+inline void caja_texto(const std::string& texto) {
+  std::vector<std::string::size_type> anchos{texto.size()};
+  borde_tabla("┌", "┬", "┐", anchos);
+  fila_tabla({texto}, anchos);
+  borde_tabla("└", "┴", "┘", anchos);
+}
+
+inline void tabla(const std::vector<std::string>& cabecera,
+                  const std::vector<std::vector<std::string>>& filas) {
+  if (cabecera.empty()) return;
+  std::vector<std::string::size_type> anchos(cabecera.size(), 0);
+  for (std::size_t c = 0; c < cabecera.size(); ++c) anchos[c] = cabecera[c].size();
+  for (const auto& fila : filas) {
+    for (std::size_t c = 0; c < fila.size() && c < anchos.size(); ++c) {
+      if (fila[c].size() > anchos[c]) anchos[c] = fila[c].size();
+    }
+  }
+  borde_tabla("\u250c", "\u252c", "\u2510", anchos);
+  fila_tabla(cabecera, anchos);
+  if (!filas.empty()) {
+    borde_tabla("\u251c", "\u253c", "\u2524", anchos);
+    for (const auto& fila : filas) fila_tabla(fila, anchos);
+  }
+  borde_tabla("\u2514", "\u2534", "\u2518", anchos);
+}
+
+template <typename DiaHoraT>
+inline std::string texto_hora(const DiaHoraT& dh) {
+  return dh.dia + " " + dos_digitos(dh.hora) + ":" + dos_digitos(dh.minuto);
+}
+
+template <typename PedidoT>
+inline void mostrar_pedido(const PedidoT& pedido) {
+  {
+    std::vector<std::vector<std::string>> filas_vista;
+    for (unsigned i = 0; i < pedido.cantidad_platos; ++i) {
+      if (i == 0) {
+        filas_vista.push_back({pedido.persona.nombre, pedido.persona.codigo,
+                               pedido.platos[i].nombre, std::to_string(pedido.platos[i].cantidad)});
+      } else {
+        filas_vista.push_back({"", "", pedido.platos[i].nombre, std::to_string(pedido.platos[i].cantidad)});
+      }
+    }
+    if (filas_vista.empty()) {
+      filas_vista.push_back({pedido.persona.nombre, pedido.persona.codigo, "sin platos", ""});
+    }
+    tabla({"Cliente", "Codigo", "Producto", "Cantidad"}, filas_vista);
   }
 }
 
-inline void mostrar_previa_cola(const arreglo::cola::Cola<Pedido>& cola) {
-  std::cout << "  Pedidos [" << cola.longitud << "]: ";
+inline void mostrar_previa_cola(const arreglo::cola::Cola<arreglo::cola::Pedido>& cola) {
+  std::cout << "  Pedidos [" << cola.longitud << "]" << '\n';
   if (cola.longitud == 0) {
-    std::cout << "vacia";
-  } else {
-    std::cout << "frente " << cola.valores[0].persona.nombre << " | " << cola.valores[0].persona.codigo;
+    caja_texto("vacia");
+    return;
   }
-  std::cout << '\n';
+  unsigned limite = cola.longitud < 5 ? cola.longitud : 5;
+  std::vector<std::vector<std::string>> filas;
+  for (unsigned i = 0; i < limite; ++i) {
+    const arreglo::cola::Pedido& pedido = cola.valores[(cola.frente + i) % arreglo::cola::LONGITUD_MAXIMA];
+    filas.push_back({std::to_string(i), pedido.persona.nombre, pedido.persona.codigo, std::to_string(pedido.cantidad_platos)});
+  }
+  tabla({"#", "Cliente", "Codigo", "Platos"}, filas);
+  if (cola.longitud > limite) std::cout << "  ... (" << (cola.longitud - limite) << " mas)" << '\n';
 }
 
-inline void mostrar_previa_cola(const lista::cola::Cola<Pedido>& cola) {
-  std::cout << "  Pedidos [" << cola.cantidad_guardada << "]: ";
+inline void mostrar_previa_cola(const lista::cola::Cola<lista::cola::Pedido>& cola) {
+  std::cout << "  Pedidos [" << cola.cantidad_guardada << "]" << '\n';
   if (cola.frente == nullptr) {
-    std::cout << "vacia";
-  } else {
-    std::cout << "frente " << cola.frente->valor.persona.nombre << " | " << cola.frente->valor.persona.codigo;
+    caja_texto("vacia");
+    return;
   }
-  std::cout << '\n';
+  std::vector<std::vector<std::string>> filas;
+  unsigned i = 0;
+  for (lista::cola::Nodo<lista::cola::Pedido>* n = cola.frente; n != nullptr && i < 5; n = n->siguiente, ++i) {
+    filas.push_back({std::to_string(i), n->valor.persona.nombre, n->valor.persona.codigo, std::to_string(n->valor.cantidad_platos)});
+  }
+  tabla({"#", "Cliente", "Codigo", "Platos"}, filas);
+  if (cola.cantidad_guardada > 5) std::cout << "  ... (" << (cola.cantidad_guardada - 5) << " mas)" << '\n';
 }
 
-inline void mostrar_previa_matricula(const Estado& estado) {
-  std::cout << "  Matricula [" << estado.cantidad << "]: ";
-  if (estado.cantidad == 0) {
-    std::cout << "vacia";
-  } else {
-    std::cout << estado.cursos[0].nombre;
-    if (estado.cantidad > 1) std::cout << "...";
+inline void mostrar_previa_catalogo(const std::array<arreglo::pila::Curso, 8>& catalogo) {
+  std::cout << "  Catalogo [" << catalogo.size() << "]" << '\n';
+  std::string::size_type w_id = 2;
+  std::string::size_type w_nom = 5;
+  for (const auto& curso : catalogo) {
+    if (curso.nombre.size() > w_nom) w_nom = curso.nombre.size();
+    std::string::size_type digitos = std::to_string(curso.id).size();
+    if (digitos > w_id) w_id = digitos;
   }
-  std::cout << '\n';
+  std::vector<std::string::size_type> anchos{w_id, w_nom};
+  borde_tabla("┌", "┬", "┐", anchos);
+  fila_tabla({"ID", "Curso"}, anchos);
+  borde_tabla("├", "┼", "┤", anchos);
+  for (const auto& curso : catalogo) {
+    fila_tabla({std::to_string(curso.id), curso.nombre}, anchos);
+  }
+  borde_tabla("└", "┴", "┘", anchos);
 }
 
-inline void mostrar_previa_historial(const arreglo::pila::Pila<Registro>& historial) {
-  std::cout << "  Historial [" << historial.longitud << "]: ";
+inline void mostrar_previa_catalogo(const std::array<lista::pila::Curso, 8>& catalogo) {
+  std::cout << "  Catalogo [" << catalogo.size() << "]" << '\n';
+  std::string::size_type w_id = 2;
+  std::string::size_type w_nom = 5;
+  for (const auto& curso : catalogo) {
+    if (curso.nombre.size() > w_nom) w_nom = curso.nombre.size();
+    std::string::size_type digitos = std::to_string(curso.id).size();
+    if (digitos > w_id) w_id = digitos;
+  }
+  std::vector<std::string::size_type> anchos{w_id, w_nom};
+  borde_tabla("┌", "┬", "┐", anchos);
+  fila_tabla({"ID", "Curso"}, anchos);
+  borde_tabla("├", "┼", "┤", anchos);
+  for (const auto& curso : catalogo) {
+    fila_tabla({std::to_string(curso.id), curso.nombre}, anchos);
+  }
+  borde_tabla("└", "┴", "┘", anchos);
+}
+
+inline void mostrar_previa_matricula(const arreglo::pila::Estado& estado) {
+  std::cout << "  Matricula [" << estado.cursos.size() << "]" << '\n';
+  if (estado.cursos.empty()) {
+    caja_texto("vacia");
+    return;
+  }
+  std::string::size_type w_num = 1;
+  std::string::size_type w_nom = 5;
+  std::string::size_type w_cred = 4;
+  for (std::size_t i = 0; i < estado.cursos.size(); ++i) {
+    std::string::size_type digitos = std::to_string(i).size();
+    if (digitos > w_num) w_num = digitos;
+    if (estado.cursos[i].nombre.size() > w_nom) w_nom = estado.cursos[i].nombre.size();
+    std::string::size_type dig_cred = std::to_string(estado.cursos[i].creditos).size();
+    if (dig_cred > w_cred) w_cred = dig_cred;
+  }
+  std::vector<std::string::size_type> anchos{w_num, w_nom, w_cred};
+  borde_tabla("┌", "┬", "┐", anchos);
+  fila_tabla({"#", "Curso", "Cred"}, anchos);
+  borde_tabla("├", "┼", "┤", anchos);
+  for (std::size_t i = 0; i < estado.cursos.size(); ++i) {
+    fila_tabla({std::to_string(i), estado.cursos[i].nombre, std::to_string(estado.cursos[i].creditos)}, anchos);
+  }
+  borde_tabla("└", "┴", "┘", anchos);
+}
+
+inline void mostrar_previa_matricula(const lista::pila::Estado& estado) {
+  std::cout << "  Matricula [" << estado.cursos.size() << "]" << '\n';
+  if (estado.cursos.empty()) {
+    caja_texto("vacia");
+    return;
+  }
+  std::string::size_type w_num = 1;
+  std::string::size_type w_nom = 5;
+  std::string::size_type w_cred = 4;
+  for (std::size_t i = 0; i < estado.cursos.size(); ++i) {
+    std::string::size_type digitos = std::to_string(i).size();
+    if (digitos > w_num) w_num = digitos;
+    if (estado.cursos[i].nombre.size() > w_nom) w_nom = estado.cursos[i].nombre.size();
+    std::string::size_type dig_cred = std::to_string(estado.cursos[i].creditos).size();
+    if (dig_cred > w_cred) w_cred = dig_cred;
+  }
+  std::vector<std::string::size_type> anchos{w_num, w_nom, w_cred};
+  borde_tabla("┌", "┬", "┐", anchos);
+  fila_tabla({"#", "Curso", "Cred"}, anchos);
+  borde_tabla("├", "┼", "┤", anchos);
+  for (std::size_t i = 0; i < estado.cursos.size(); ++i) {
+    fila_tabla({std::to_string(i), estado.cursos[i].nombre, std::to_string(estado.cursos[i].creditos)}, anchos);
+  }
+  borde_tabla("└", "┴", "┘", anchos);
+}
+
+inline void mostrar_previa_historial(const arreglo::pila::Pila<arreglo::pila::Registro>& historial) {
+  std::cout << "  Historial [" << historial.longitud << "]" << '\n';
   if (historial.longitud == 0) {
-    std::cout << "vacio";
-  } else {
-    std::cout << historial.valores[historial.longitud - 1].accion;
+    caja_texto("vacio");
+    return;
   }
-  std::cout << '\n';
+  unsigned total = historial.longitud;
+  unsigned mostrados = total < 3 ? total : 3;
+  std::string::size_type w_acc = 6;
+  for (unsigned i = 0; i < mostrados; ++i) {
+    const std::string& accion = historial.valores[total - 1 - i].accion;
+    if (accion.size() > w_acc) w_acc = accion.size();
+  }
+  std::vector<std::string::size_type> anchos{1, w_acc};
+  borde_tabla("┌", "┬", "┐", anchos);
+  fila_tabla({"#", "Accion"}, anchos);
+  borde_tabla("├", "┼", "┤", anchos);
+  for (unsigned i = 0; i < mostrados; ++i) {
+    fila_tabla({std::to_string(i), historial.valores[total - 1 - i].accion}, anchos);
+  }
+  borde_tabla("└", "┴", "┘", anchos);
+  if (total > mostrados) std::cout << "  ... (" << (total - mostrados) << " mas)" << '\n';
 }
 
-inline void mostrar_previa_historial(const lista::pila::Pila<Registro>& historial) {
-  std::cout << "  Historial [" << historial.cantidad_valores << "]: ";
+inline void mostrar_previa_historial(const lista::pila::Pila<lista::pila::Registro>& historial) {
+  std::cout << "  Historial [" << historial.cantidad_valores << "]" << '\n';
   if (historial.cima == nullptr) {
-    std::cout << "vacio";
-  } else {
-    std::cout << historial.cima->valor.accion;
+    caja_texto("vacio");
+    return;
   }
-  std::cout << '\n';
+  std::string acciones[3];
+  unsigned mostrados = 0;
+  for (lista::pila::Nodo<lista::pila::Registro>* n = historial.cima; n != nullptr && mostrados < 3; n = n->siguiente) {
+    acciones[mostrados] = n->valor.accion;
+    ++mostrados;
+  }
+  std::string::size_type w_acc = 6;
+  for (unsigned i = 0; i < mostrados; ++i) {
+    if (acciones[i].size() > w_acc) w_acc = acciones[i].size();
+  }
+  std::vector<std::string::size_type> anchos{1, w_acc};
+  borde_tabla("┌", "┬", "┐", anchos);
+  fila_tabla({"#", "Accion"}, anchos);
+  borde_tabla("├", "┼", "┤", anchos);
+  for (unsigned i = 0; i < mostrados; ++i) {
+    fila_tabla({std::to_string(i), acciones[i]}, anchos);
+  }
+  borde_tabla("└", "┴", "┘", anchos);
+  if (historial.cantidad_valores > static_cast<int>(mostrados)) {
+    std::cout << "  ... (" << (historial.cantidad_valores - static_cast<int>(mostrados)) << " mas)" << '\n';
+  }
 }
 
-inline void mostrar_cola_detalle(const arreglo::cola::Cola<Pedido>& cola) {
+inline void mostrar_cola_detalle(const arreglo::cola::Cola<arreglo::cola::Pedido>& cola) {
   std::cout << '\n';
   mostrar_seccion("Cola");
   if (cola.longitud == 0) {
-    std::cout << "  Cola vacia." << '\n';
+    caja_texto("Cola vacia");
     return;
   }
   for (unsigned pedido = 0; pedido < cola.longitud; ++pedido) {
-    const Pedido& actual = cola.valores[pedido];
-    std::cout << "  Pedido " << pedido << ": " << actual.persona.nombre << " | " << actual.persona.codigo << '\n';
-    for (unsigned linea = 0; linea < actual.cantidad_lineas; ++linea) {
-      std::cout << "    - " << actual.lineas[linea].nombre << " x " << actual.lineas[linea].cantidad << '\n';
+    const arreglo::cola::Pedido& actual = cola.valores[(cola.frente + pedido) % arreglo::cola::LONGITUD_MAXIMA];
+    std::vector<std::vector<std::string>> filas_pedido;
+    for (unsigned plato = 0; plato < actual.cantidad_platos; ++plato) {
+      if (plato == 0) {
+        filas_pedido.push_back({std::to_string(pedido), actual.persona.nombre, actual.persona.codigo,
+                                actual.platos[plato].nombre, std::to_string(actual.platos[plato].cantidad)});
+      } else {
+        filas_pedido.push_back({"", "", "",
+                                actual.platos[plato].nombre, std::to_string(actual.platos[plato].cantidad)});
+      }
     }
+    if (filas_pedido.empty()) {
+      filas_pedido.push_back({std::to_string(pedido), actual.persona.nombre, actual.persona.codigo, "sin platos", ""});
+    }
+    tabla({"Pedido", "Cliente", "Codigo", "Producto", "Cantidad"}, filas_pedido);
   }
 }
 
-inline void mostrar_cola_detalle(const lista::cola::Cola<Pedido>& cola) {
+inline void mostrar_cola_detalle(const lista::cola::Cola<lista::cola::Pedido>& cola) {
   std::cout << '\n';
   mostrar_seccion("Cola");
   if (cola.frente == nullptr) {
-    std::cout << "  Cola vacia." << '\n';
+    caja_texto("Cola vacia");
     return;
   }
   unsigned pedido = 0;
-  for (lista::cola::Nodo<Pedido>* actual = cola.frente; actual != nullptr; actual = actual->siguiente) {
-    std::cout << "  Pedido " << pedido << ": " << actual->valor.persona.nombre << " | " << actual->valor.persona.codigo << '\n';
-    for (unsigned linea = 0; linea < actual->valor.cantidad_lineas; ++linea) {
-      std::cout << "    - " << actual->valor.lineas[linea].nombre << " x " << actual->valor.lineas[linea].cantidad << '\n';
+  for (lista::cola::Nodo<lista::cola::Pedido>* actual = cola.frente; actual != nullptr; actual = actual->siguiente) {
+    std::vector<std::vector<std::string>> filas_pedido;
+    for (unsigned plato = 0; plato < actual->valor.cantidad_platos; ++plato) {
+      if (plato == 0) {
+        filas_pedido.push_back({std::to_string(pedido), actual->valor.persona.nombre, actual->valor.persona.codigo,
+                                actual->valor.platos[plato].nombre, std::to_string(actual->valor.platos[plato].cantidad)});
+      } else {
+        filas_pedido.push_back({"", "", "",
+                                actual->valor.platos[plato].nombre, std::to_string(actual->valor.platos[plato].cantidad)});
+      }
     }
+    if (filas_pedido.empty()) {
+      filas_pedido.push_back({std::to_string(pedido), actual->valor.persona.nombre, actual->valor.persona.codigo, "sin platos", ""});
+    }
+    tabla({"Pedido", "Cliente", "Codigo", "Producto", "Cantidad"}, filas_pedido);
     ++pedido;
   }
 }
 
-inline void mostrar_matricula(const Estado& estado) {
+inline void mostrar_matricula(const arreglo::pila::Estado& estado) {
   std::cout << '\n';
   mostrar_seccion("Matricula");
-  if (estado.cantidad == 0) {
-    std::cout << "  Matricula vacia." << '\n';
+  if (estado.cursos.empty()) {
+    caja_texto("Matricula vacia");
     return;
   }
-  for (unsigned casilla = 0; casilla < estado.cantidad; ++casilla) {
-    const Curso& curso = estado.cursos[casilla];
-    std::cout << "  [" << casilla << "] " << curso.id << " " << curso.nombre << " | " << curso.profesor << " | " << curso.inicio.dia << " " << curso.inicio.hora << ":" << curso.inicio.minuto << " - " << curso.fin.dia << " " << curso.fin.hora << ":" << curso.fin.minuto << " | " << curso.creditos << '\n';
+  std::vector<std::vector<std::string>> filas;
+  for (std::size_t casilla = 0; casilla < estado.cursos.size(); ++casilla) {
+    const arreglo::pila::Curso& curso = estado.cursos[casilla];
+    filas.push_back({std::to_string(casilla), std::to_string(curso.id), curso.nombre, curso.profesor,
+                     texto_hora(curso.inicio), texto_hora(curso.fin), std::to_string(curso.creditos)});
   }
+  tabla({"#", "ID", "Curso", "Profesor", "Inicio", "Fin", "Cred"}, filas);
 }
 
-inline void mostrar_catalogo() {
+inline void mostrar_matricula(const lista::pila::Estado& estado) {
+  std::cout << '\n';
+  mostrar_seccion("Matricula");
+  if (estado.cursos.empty()) {
+    caja_texto("Matricula vacia");
+    return;
+  }
+  std::vector<std::vector<std::string>> filas;
+  for (std::size_t casilla = 0; casilla < estado.cursos.size(); ++casilla) {
+    const lista::pila::Curso& curso = estado.cursos[casilla];
+    filas.push_back({std::to_string(casilla), std::to_string(curso.id), curso.nombre, curso.profesor,
+                     texto_hora(curso.inicio), texto_hora(curso.fin), std::to_string(curso.creditos)});
+  }
+  tabla({"#", "ID", "Curso", "Profesor", "Inicio", "Fin", "Cred"}, filas);
+}
+
+inline void mostrar_catalogo(const std::array<arreglo::pila::Curso, 8>& catalogo) {
   std::cout << '\n';
   mostrar_seccion("Catalogo:");
-  for (int casilla = 0; casilla < CANTIDAD_CATALOGO; ++casilla) {
-    const Curso& curso = CATALOGO[casilla];
-    std::cout << "  " << curso.id << " " << curso.nombre << " | " << curso.profesor << " | " << curso.inicio.dia << " " << curso.inicio.hora << ":" << curso.inicio.minuto << " - " << curso.fin.dia << " " << curso.fin.hora << ":" << curso.fin.minuto << " | " << curso.creditos << '\n';
+  std::vector<std::vector<std::string>> filas;
+  for (const auto& curso : catalogo) {
+    filas.push_back({std::to_string(curso.id), curso.nombre, curso.profesor,
+                     texto_hora(curso.inicio), texto_hora(curso.fin), std::to_string(curso.creditos)});
   }
+  tabla({"ID", "Curso", "Profesor", "Inicio", "Fin", "Cred"}, filas);
+}
+
+inline void mostrar_catalogo(const std::array<lista::pila::Curso, 8>& catalogo) {
+  std::cout << '\n';
+  mostrar_seccion("Catalogo:");
+  std::vector<std::vector<std::string>> filas;
+  for (const auto& curso : catalogo) {
+    filas.push_back({std::to_string(curso.id), curso.nombre, curso.profesor,
+                     texto_hora(curso.inicio), texto_hora(curso.fin), std::to_string(curso.creditos)});
+  }
+  tabla({"ID", "Curso", "Profesor", "Inicio", "Fin", "Cred"}, filas);
 }
 
 }
