@@ -5,36 +5,17 @@
 #include "cola/operaciones.h"
 
 int main() {
-  lista::cola::Cola<vista::Pedido> cola = lista::cola::crear_cola<vista::Pedido>();
-  vista::mostrar_titulo("Cola (lista)");
-  int cantidad = 0;
-  if (!vista::pedir_cantidad_inicial(cantidad)) {
-    lista::cola::vaciar_cola(cola);
-    return 0;
-  }
-  if (cantidad < 0) {
-    cantidad = 0;
-  }
-  for (int indice = 0; indice < cantidad; ++indice) {
-    std::cout << '\n';
-    std::cout << "--- Pedido " << (indice + 1) << " de " << cantidad << " ---" << '\n';
-    vista::Pedido pedido;
-    if (!vista::pedir_pedido(pedido)) {
-      lista::cola::vaciar_cola(cola);
-      return 0;
-    }
-    if (!lista::cola::encolar(cola, pedido)) {
-      std::cout << "Sin memoria." << '\n';
-      break;
-    }
-  }
+  vista::configurar_unicode();
+  lista::cola::Cola<lista::cola::Pedido> cola = lista::cola::crear_cola<lista::cola::Pedido>();
+  vista::mostrar_titulo("Pedidos Comedor UNT (Cola lista)");
   while (true) {
     vista::limpiar_pantalla();
-    vista::mostrar_titulo("Cola (lista)");
+    vista::mostrar_titulo("Pedidos Comedor UNT (Cola lista)");
     vista::mostrar_previa_cola(cola);
     std::cout << "  1 Guardar pedido" << '\n';
-    std::cout << "  2 Desempaquetar" << '\n';
-    std::cout << "  3 Mostrar cola" << '\n';
+    std::cout << "  2 Desencolar pedido" << '\n';
+    std::cout << "  3 Mostrar pedido a revisar" << '\n';
+    std::cout << "  4 Vaciar cola de pedidos" << '\n';
     std::cout << "  0 Salir" << '\n';
     std::cout << "Opcion: ";
     int opcion = 0;
@@ -46,7 +27,7 @@ int main() {
       lista::cola::vaciar_cola(cola);
       return 0;
     } else if (opcion == 1) {
-      vista::Pedido pedido;
+      lista::cola::Pedido pedido;
       if (!vista::pedir_pedido(pedido)) {
         lista::cola::vaciar_cola(cola);
         return 0;
@@ -58,16 +39,30 @@ int main() {
       }
       vista::pausa_menu();
     } else if (opcion == 2) {
-      vista::Pedido pedido;
+      lista::cola::Pedido pedido;
       if (lista::cola::desencolar(cola, pedido)) {
-        std::cout << "Desempaquetado:" << '\n';
+        std::cout << "Desencolado:" << '\n';
         vista::mostrar_pedido(pedido);
       } else {
         std::cout << "Cola vacia." << '\n';
       }
       vista::pausa_menu();
     } else if (opcion == 3) {
-      vista::mostrar_cola_detalle(cola);
+      lista::cola::Pedido pedido;
+      if (lista::cola::ver_frente(cola, pedido)) {
+        std::cout << "Pedido a revisar:" << '\n';
+        vista::mostrar_pedido(pedido);
+      } else {
+        std::cout << "Cola vacia." << '\n';
+      }
+      vista::pausa_menu();
+    } else if (opcion == 4) {
+      if (cola.frente == nullptr) {
+        std::cout << "Cola vacia." << '\n';
+      } else {
+        lista::cola::vaciar_cola(cola);
+        std::cout << "Cola vaciada." << '\n';
+      }
       vista::pausa_menu();
     } else {
       std::cout << "Opcion invalida." << '\n';
